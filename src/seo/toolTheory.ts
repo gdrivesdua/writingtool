@@ -1344,4 +1344,36 @@ export const TOOL_THEORY_BY_ID: Record<SeoModuleId, ToolTheoryEntry> = {
       ],
     },
   },
+  methodology: {
+    id: "methodology",
+    lenses: ["E-E-A-T", "Transparency"],
+    en: {
+      headline: "Methodology, Editorial Policy & Changelog",
+      foundation: "Publishing exact formulas, risk heuristics, and release history lets users verify how every figure in FIGXO is computed rather than trusting black-box numbers.",
+      misconceptionMyth: "\"SEO calculators have to hide their scoring logic.\"",
+      misconceptionReality: "Transparent formulas and honest limits build stronger trust with both readers and ad partners.",
+      whatItDoes: "Documents RPM/revenue math, zero-click risk rules, editorial standards, and chronological tool updates.",
+      goal: "Give publishers clear accountability behind every calculator and AI workflow.",
+      limitations: ["Heuristic checks are preliminary screens and do not replace live Google Search Console or AdSense data."],
+      homework: ["Re-check updated changelog notes after major tool or compliance releases."],
+      nextTools: [
+        { id: "about", reason: "Review the founder profile and editorial principles." },
+        { id: "howto", reason: "See step-by-step usage examples for every tool." },
+      ],
+    },
+    idLang: {
+      headline: "Metodologi, Kebijakan Editorial & Changelog",
+      foundation: "Mempublikasikan rumus pasti, heuristik risiko, dan riwayat pembaruan memungkinkan pengguna memverifikasi cara kerja setiap angka di FIGXO secara terbuka.",
+      misconceptionMyth: "\"Kalkulator SEO harus menyembunyikan cara perhitungannya.\"",
+      misconceptionReality: "Rumus yang transparan dan batasan yang jujur membangun kepercayaan lebih kuat bagi pembaca maupun mitra iklan.",
+      whatItDoes: "Mendokumentasikan rumus RPM/pendapatan, aturan deteksi risiko zero-click, standar editorial, dan catatan pembaruan tool.",
+      goal: "Menjaga akuntabilitas yang jelas di balik setiap kalkulator dan alur kerja AI.",
+      limitations: ["Skor heuristik adalah saringan awal dan tidak menggantikan data resmi Google Search Console atau AdSense."],
+      homework: ["Tinjau catatan changelog setiap kali ada pembaruan fitur atau kepatuhan baru."],
+      nextTools: [
+        { id: "about", reason: "Lihat profil pendiri dan prinsip editorial." },
+        { id: "howto", reason: "Pelajari panduan penggunaan langkah demi langkah." },
+      ],
+    },
+  },
 };

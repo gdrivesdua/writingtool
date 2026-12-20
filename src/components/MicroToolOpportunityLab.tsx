@@ -16,6 +16,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface MicroToolOpportunityLabProps {
   domains: DomainStockItem[];
@@ -302,6 +303,26 @@ export const MicroToolOpportunityLab: React.FC<
         result: typed,
       };
       setSavedHistory((prev) => [newSession, ...prev].slice(0, 5));
+      addAiHistoryEntry({
+        moduleId: "toolideas",
+        toolLabelId: "Ideator Micro-Tool",
+        toolLabelEn: "Micro-Tool Ideas",
+        title:
+          articleTitle.trim() || topicTheme.trim() || domainOrSubdomain.trim(),
+        inputSummary: `Domain: ${domainOrSubdomain.trim() || "-"} · Theme: ${topicTheme.trim() || "-"} · Title: ${articleTitle.trim() || "-"}`,
+        resultSummary: typed.inputDiagnosis || typed.subdomainStrategy || "",
+        metrics: [
+          {
+            label: tr("Niche Terdeteksi", "Detected Niche"),
+            value: typed.detectedNiche || "-",
+          },
+          {
+            label: tr("Jumlah Ide", "Ideas Found"),
+            value: String(typed.opportunities?.length ?? 0),
+          },
+        ],
+        rawData: typed,
+      });
     } catch (err) {
       setErrorMsg(
         err instanceof Error

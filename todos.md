@@ -38,15 +38,15 @@ Berikut hasil evaluasi menyeluruh terhadap **21 rute**, **25 komponen**, serta s
     
     -   Data guest (artikel, konfigurasi RPM, checklist, stok domain) tersimpan di localStorage. Saat ini baru tersedia ekspor/impor per modul (mis. CSV domain), belum ada backup 1-klik untuk seluruh state aplikasi.
         
-8.  **Riwayat Hasil AI (History Log) di localStorage**
+8.  DONE **Riwayat Hasil AI (History Log) di localStorage**
     
     -   Saat guest pindah halaman atau me-refresh browser, hasil analisis AI di berbagai Lab belum punya panel riwayat lintas sesi untuk dibuka ulang/dibandingkan.
         
-9.  **Pencarian Global / Quick Jump (Ctrl+K)**
+9.  DONE **Pencarian Global / Quick Jump (Ctrl+K)**
     
     -   Dengan 21 halaman & banyak sub-tab, dialog lompat cepat membantu user berpindah fitur tanpa mencari manual di sidebar.
         
-10.  **Halaman Metodologi / Editorial Policy & Changelog**
+10.  DONE **Halaman Metodologi / Editorial Policy & Changelog**
     
     -   Menjelaskan secara transparan rumus estimasi RPM/AI Risk serta catatan pembaruan tool (menambah bobot E-E-A-T).
         

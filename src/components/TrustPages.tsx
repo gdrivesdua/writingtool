@@ -1136,3 +1136,365 @@ export const DisclaimerPage: React.FC<TrustNavProps> = ({
     </div>
   );
 };
+
+export const MethodologyPage: React.FC<TrustNavProps> = ({
+  onNavigateModule,
+}) => {
+  const { isEn, tr } = useUiLanguage();
+
+  const changelog = [
+    {
+      date: "2026-12-20",
+      version: "v2.4",
+      titleId: "Riwayat Hasil AI, Quick Jump (Ctrl+K) & Halaman Metodologi",
+      titleEn: "AI History Log, Quick Jump (Ctrl+K) & Methodology Page",
+      itemsId: [
+        "Menambahkan panel Riwayat Hasil AI lokal (maks 40 entri di localStorage) lengkap dengan filter lab, pencarian, JSON viewer, dan mode bandingkan 2 hasil berdampingan.",
+        "Menambahkan pencarian global Quick Jump (Ctrl+K / Cmd+K) untuk berpindah ke semua halaman, sub-tab, aksi cepat, dan riwayat AI terbaru tanpa mencari manual di sidebar.",
+        "Merilis halaman Metodologi, Kebijakan Editorial, dan Changelog ini agar seluruh rumus kalkulator, aturan deteksi risiko AI, serta pembaruan tool transparan.",
+      ],
+      itemsEn: [
+        "Added a local AI Result History drawer (max 40 entries in localStorage) with lab filter, search, raw JSON viewer, and side-by-side 2-entry comparison.",
+        "Added global Quick Jump (Ctrl+K / Cmd+K) across all pages, sub-tabs, quick actions, and recent AI history items.",
+        "Published this transparent Methodology, Editorial Policy & Changelog page documenting exact formulas, risk heuristics, and platform updates.",
+      ],
+    },
+    {
+      date: "2026-12-20",
+      version: "v2.3",
+      titleId: "Keamanan Kuota, Cloudflare Turnstile & Verifikasi Token Vault",
+      titleEn: "Quota Protection, Cloudflare Turnstile & Vault Token Verification",
+      itemsId: [
+        "Menambahkan pembatasan laju (rate limiting) bertingkat dan batas payload/maxLength di semua endpoint serta formulir utama.",
+        "Menghubungkan Cloudflare Turnstile mode Invisible (siteverify ketat dengan validasi hostname, action, idempotency_key, dan timeout 8 detik) serta tautan Turnstile Privacy Addendum di Kebijakan Privasi.",
+        "Mengaktifkan verifikasi Firebase ID Token di sisi server untuk endpoint Domain AI Vault.",
+      ],
+      itemsEn: [
+        "Added tiered rate limiting and payload/maxLength caps across backend routes and primary client forms.",
+        "Wired Cloudflare Turnstile Invisible mode (strict server-side siteverify with hostname, action, idempotency_key, and 8s timeout) and referenced the Turnstile Privacy Addendum in the Privacy Policy.",
+        "Enforced server-side Firebase ID Token verification on Domain AI Vault endpoints.",
+      ],
+    },
+    {
+      date: "2026-12-20",
+      version: "v2.2",
+      titleId: "Kepatuhan Legal, Banner Consent Mode v2 & Penanganan Error 429",
+      titleEn: "Legal Compliance, Consent Mode v2 Banner & Friendly 429 Retry",
+      itemsId: [
+        "Memisahkan halaman Ketentuan Layanan (/terms) dari Disclaimer (/disclaimer) agar struktur legal lebih jelas.",
+        "Menambahkan banner izin cookie (Google Consent Mode v2) beserta tombol Pengaturan Cookie di footer global.",
+        "Menambahkan pesan error ramah untuk kuota penuh (429), server padat (503), dan koneksi putus lengkap dengan tombol Retry dan cek kesehatan server di seluruh lab AI.",
+      ],
+      itemsEn: [
+        "Separated Terms of Service (/terms) from Disclaimer (/disclaimer) for clearer legal structure.",
+        "Added a GDPR-ready cookie consent banner (Google Consent Mode v2) with a persistent Cookie Settings control in the global footer.",
+        "Added friendly error recovery notices for 429/503/network issues with countdown Retry and connection checks across all AI labs.",
+      ],
+    },
+    {
+      date: "2026-12-20",
+      version: "v2.1",
+      titleId: "Halaman Trust E-E-A-T, Panduan How To & Kesiapan AdSense",
+      titleEn: "E-E-A-T Trust Pages, How To Guide & AdSense Readiness",
+      itemsId: [
+        "Merilis halaman Tentang Kami (/about), Kontak (/contact), Kebijakan Privasi (/privacy-policy), dan Panduan How To (/how-to) untuk seluruh fitur.",
+        "Melengkapi sitemap.xml, ads.txt, serta footer navigasi global di semua halaman.",
+      ],
+      itemsEn: [
+        "Launched About (/about), Contact (/contact), Privacy Policy (/privacy-policy), and the full How To Guide (/how-to).",
+        "Added sitemap.xml, ads.txt, and a persistent global footer across all routes.",
+      ],
+    },
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-5">
+      <section className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-2">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+          <Scale className="w-3.5 h-3.5" />
+          {tr("Transparansi & Standar E-E-A-T", "Transparency & E-E-A-T Standards")}
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          {tr(
+            "Metodologi, Kebijakan Editorial & Changelog",
+            "Methodology, Editorial Policy & Changelog"
+          )}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {tr(
+            `Terakhir diperbarui: ${LAST_UPDATED_ID} • Berlaku untuk seluruh kalkulator & lab AI di https://figxo.com`,
+            `Last updated: ${LAST_UPDATED_EN} • Applies to all calculators & AI labs on https://figxo.com`
+          )}
+        </p>
+      </section>
+
+      <article className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-6 text-sm text-slate-700 leading-relaxed">
+        {/* 1. Editorial Policy */}
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("1. Kebijakan Editorial & Prinsip Kepercayaan", "1. Editorial Policy & Trust Principles")}
+          </h2>
+          <p>
+            {tr(
+              "FIGXO dirancang oleh Andreas Roy Wikan sebagai workbench keputusan bagi publisher independen. Setiap alat, artikel panduan, dan simulasi mengikuti empat aturan editorial inti:",
+              "FIGXO is built by Andreas Roy Wikan as a decision workbench for independent publishers. Every calculator, guide, and simulation follows four core editorial rules:"
+            )}
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-700">
+            <li>
+              {tr(
+                "Tanpa janji penghasilan: seluruh proyeksi RPM, CPC, dan estimasi AI adalah alat bantu perencanaan, bukan garansi pembayaran dari Google AdSense atau jaringan iklan lain.",
+                "No income guarantees: all RPM, CPC, and AI projections are planning aids, never payout guarantees from Google AdSense or any ad network."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Batas kemampuan terbuka: setiap halaman mencantumkan apa yang bisa dan tidak bisa dilakukan alat tersebut, termasuk ketergantungan pada API pihak ketiga.",
+                "Honest boundaries: every tool clearly notes what it can and cannot verify, including third-party API dependencies."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Privasi lokal terlebih dahulu: portofolio artikel, stok domain, preferensi tampilan, dan riwayat hasil AI disimpan di browser pengguna sendiri (localStorage), kecuali Domain AI Vault yang membutuhkan login Google opsional.",
+                "Local-first privacy: article portfolios, domain stocks, preferences, and AI result history stay inside your browser (localStorage), except the optional signed-in Domain AI Vault."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Koreksi terbuka: apabila ditemukan ketidaksesuaian rumus, bug, atau informasi usang, laporan dapat dikirim ke figxo.com@gmail.com dan dicatat dalam changelog di bawah.",
+                "Open corrections: report formula errors, bugs, or outdated guidance to figxo.com@gmail.com; verified updates are logged in the changelog below."
+              )}
+            </li>
+          </ul>
+        </section>
+
+        {/* 2. RPM & Revenue Formulas */}
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("2. Rumus Kalkulator RPM, Pageviews & Pendapatan", "2. RPM, Pageviews & Revenue Formulas")}
+          </h2>
+          <p>
+            {tr(
+              "Kalkulator di halaman Content Advisors dan Simulator Glosarium menggunakan perhitungan matematis deterministik berikut (tanpa angka acak tersembunyi):",
+              "Calculators inside Content Advisors and the Glossary Simulator use the following deterministic formulas (with no hidden randomization):"
+            )}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="p-3.5 rounded-md border border-slate-200 bg-slate-50 space-y-1">
+              <div className="font-bold text-slate-900">
+                {tr("Estimasi Pendapatan per Artikel", "Estimated Revenue per Article")}
+              </div>
+              <code className="block font-mono text-[11px] bg-white border border-slate-200 rounded px-2 py-1 text-slate-800">
+                (monthlyViews / 1000) × currentRpmIdr
+              </code>
+              <p className="text-slate-600">
+                {tr(
+                  "Artikel dengan monthlyViews < 50 ditandai sebagai kandidat Zombie Content untuk diaudit.",
+                  "Articles with monthlyViews < 50 are flagged as Zombie Content candidates for review."
+                )}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-md border border-slate-200 bg-slate-50 space-y-1">
+              <div className="font-bold text-slate-900">
+                {tr("RPM Portofolio Tertimbang", "Weighted Portfolio RPM")}
+              </div>
+              <code className="block font-mono text-[11px] bg-white border border-slate-200 rounded px-2 py-1 text-slate-800">
+                (totalEstRevenueIdr / totalViews) × 1000
+              </code>
+              <p className="text-slate-600">
+                {tr(
+                  "Memberi bobot sesuai volume trafik nyata tiap artikel, bukan rata-rata aritmatika polos.",
+                  "Weights RPM by each article's actual traffic share rather than a flat unweighted average."
+                )}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-md border border-slate-200 bg-slate-50 space-y-1">
+              <div className="font-bold text-slate-900">
+                {tr("Target Pageviews Bulanan", "Required Monthly Pageviews")}
+              </div>
+              <code className="block font-mono text-[11px] bg-white border border-slate-200 rounded px-2 py-1 text-slate-800">
+                (targetMonthlyIncomeIdr / max(avgRpmIdr, 1000)) × 1000
+              </code>
+              <p className="text-slate-600">
+                {tr(
+                  "Kurs konversi default tampilan USD ↔ IDR menggunakan Rp 16.000/USD dan dapat diubah oleh pengguna.",
+                  "Default display conversion uses IDR 16,000 per USD and can be customized by the user."
+                )}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-md border border-slate-200 bg-slate-50 space-y-1">
+              <div className="font-bold text-slate-900">
+                {tr("Simulator CPM, Page RPM & Impression RPM", "CPM, Page RPM & Impression RPM Simulator")}
+              </div>
+              <code className="block font-mono text-[11px] bg-white border border-slate-200 rounded px-2 py-1 text-slate-800">
+                Page RPM = (totalEarnings / pageviews) × 1000
+              </code>
+              <p className="text-slate-600">
+                {tr(
+                  "Impressions = pageviews × adsPerPage; Impression RPM = (totalEarnings / impressions) × 1000.",
+                  "Impressions = pageviews × adsPerPage; Impression RPM = (totalEarnings / impressions) × 1000."
+                )}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. AI Overview Risk Heuristic */}
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr(
+              "3. Metodologi Deteksi Awal Risiko AI Overview (Zero-Click)",
+              "3. AI Overview (Zero-Click) Risk Heuristic Methodology"
+            )}
+          </h2>
+          <p>
+            {tr(
+              "Sebelum memanggil analisis AI server, FIGXO menjalankan saringan heuristik instan di browser (src/utils/aiRiskHeuristic.ts) untuk memberi sinyal awal tingkat risiko ringkasan AI:",
+              "Before invoking server-side AI analysis, FIGXO runs an instant browser-side heuristic screen (src/utils/aiRiskHeuristic.ts) to flag early zero-click risk:"
+            )}
+          </p>
+          <div className="overflow-x-auto border border-slate-200 rounded-md">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">{tr("Level Risiko", "Risk Level")}</th>
+                  <th className="px-3 py-2 font-semibold">{tr("Aturan Pemicu", "Trigger Rule")}</th>
+                  <th className="px-3 py-2 font-semibold">{tr("Contoh Pola", "Example Patterns")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr>
+                  <td className="px-3 py-2 font-semibold text-rose-700">
+                    {tr("Tinggi", "High")}
+                  </td>
+                  <td className="px-3 py-2">
+                    {tr(
+                      "Cocok pola umum/teoritis tanpa sinyal nilai tambah praktis.",
+                      "Matches generic/theoretical pattern without practical value signals."
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-slate-600">
+                    {tr(
+                      "\"apa itu\", \"pengertian\", \"manfaat\", \"pros and cons\", \"untuk pemula\", listicle angka generik.",
+                      "\"what is\", \"definition of\", \"benefits of\", \"pros and cons\", \"for beginners\", generic numbered listicles."
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold text-amber-700">
+                    {tr("Sedang", "Medium")}
+                  </td>
+                  <td className="px-3 py-2">
+                    {tr(
+                      "Pola umum yang sudah diberi elemen teknis/alat, atau judul netral yang belum memiliki bukti unik.",
+                      "Generic framing paired with practical signals, or neutral titles lacking specific proof assets."
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-slate-600">
+                    {tr(
+                      "Perlu validasi SERP live dan tambahan data lokal/studi kasus.",
+                      "Requires live SERP validation plus original data or case-study proof."
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold text-emerald-700">
+                    {tr("Rendah", "Low")}
+                  </td>
+                  <td className="px-3 py-2">
+                    {tr(
+                      "Mengandung sinyal interaktif, data dinamis lokal, atau pengalaman tangan pertama.",
+                      "Contains interactive utility, dynamic local logistics, or first-hand proof signals."
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-slate-600">
+                    {tr(
+                      "\"kalkulator\", \"simulasi\", \"studi kasus\", \"benchmark\", \"perbandingan biaya\", \"jadwal terbaru\", \"checklist\", \"peta interaktif\".",
+                      "\"calculator\", \"case study\", \"benchmark\", \"cost comparison\", \"timetable\", \"checklist\", \"interactive map\"."
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-500">
+            {tr(
+              "Catatan: Skor heuristik ini bukan pengukuran resmi Google Search Console dan dapat diperdalam lewat tombol analisis AI pada Detektor Risiko AI atau Bedah Traffic.",
+              "Note: This heuristic score is not an official Google Search Console metric; run the AI analysis inside AI Risk Guard or Traffic Rescue for deeper SERP-aware evaluation."
+            )}
+          </p>
+        </section>
+
+        {/* 4. Changelog */}
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("4. Changelog & Riwayat Pembaruan", "4. Changelog & Release Notes")}
+          </h2>
+          <div className="space-y-3">
+            {changelog.map((rel) => (
+              <div
+                key={`${rel.version}-${rel.date}`}
+                className="p-4 rounded-md border border-slate-200 bg-slate-50 space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-slate-900 text-white">
+                      {rel.version}
+                    </span>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {isEn ? rel.titleEn : rel.titleId}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    {rel.date}
+                  </span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
+                  {(isEn ? rel.itemsEn : rel.itemsId).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="pt-2 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span>{tr("Dokumen terkait:", "Related docs:")}</span>
+          <button
+            type="button"
+            onClick={() => onNavigateModule("about")}
+            className="font-semibold text-slate-900 hover:underline cursor-pointer"
+          >
+            {tr("Tentang Kami", "About Us")}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateModule("privacy")}
+            className="font-semibold text-slate-900 hover:underline cursor-pointer"
+          >
+            {tr("Kebijakan Privasi", "Privacy Policy")}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateModule("terms")}
+            className="font-semibold text-slate-900 hover:underline cursor-pointer"
+          >
+            {tr("Ketentuan Layanan", "Terms of Service")}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateModule("disclaimer")}
+            className="font-semibold text-slate-900 hover:underline cursor-pointer"
+          >
+            Disclaimer
+          </button>
+        </section>
+      </article>
+    </div>
+  );
+};
+

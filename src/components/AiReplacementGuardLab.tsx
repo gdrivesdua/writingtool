@@ -14,6 +14,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface AiReplacementGuardLabProps {
   initialTitle?: string;
@@ -174,7 +175,27 @@ export const AiReplacementGuardLab: React.FC<AiReplacementGuardLabProps> = ({
             )
         );
       }
-      setResult(data as AiReplacementWarningResult);
+      const typed = data as AiReplacementWarningResult;
+      setResult(typed);
+      addAiHistoryEntry({
+        moduleId: "aiguard",
+        toolLabelId: "Detektor Risiko AI",
+        toolLabelEn: "AI Risk Guard",
+        title: title.trim() || targetKeyword.trim(),
+        inputSummary: `Keyword: ${targetKeyword.trim()} · Niche: ${niche.trim()}`,
+        resultSummary: typed.decision || typed.adsenseSurvivalNote || "",
+        metrics: [
+          {
+            label: tr("Peluang Terganti AI", "AI Replace Prob"),
+            value: `${typed.replacementProbabilityPercent}%`,
+          },
+          {
+            label: tr("Level", "Alert Level"),
+            value: typed.alertLevel,
+          },
+        ],
+        rawData: typed,
+      });
     } catch (err) {
       setError(
         err instanceof Error

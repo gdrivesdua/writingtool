@@ -11,6 +11,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface TrendRadarLabProps {
   onGoToBrief: (topic: string, niche: string) => void;
@@ -60,7 +61,17 @@ export const TrendRadarLab: React.FC<TrendRadarLabProps> = ({
             tr("Gagal memindai tren terbaru.", "Failed to scan latest trends.")
         );
       }
-      setResult(data as TrendRadarResult);
+      const typed = data as TrendRadarResult;
+      setResult(typed);
+      addAiHistoryEntry({
+        moduleId: "trends",
+        toolLabelId: "Radar Tren & IT",
+        toolLabelEn: "Trend Radar",
+        title: `${niche} (${market})`,
+        inputSummary: `Niche: ${niche} · Market: ${market} · Focus: ${focus}`,
+        resultSummary: typed.marketSummary || "",
+        rawData: typed,
+      });
     } catch (err) {
       setError(
         err instanceof Error

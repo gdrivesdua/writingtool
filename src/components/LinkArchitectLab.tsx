@@ -18,6 +18,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface LinkArchitectLabProps {
   articles: BlogArticle[];
@@ -314,7 +315,18 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
             )
         );
       }
-      setInternalResult(data as InternalLinkArchitectureResult);
+      const typed = data as InternalLinkArchitectureResult;
+      setInternalResult(typed);
+      addAiHistoryEntry({
+        moduleId: "links",
+        subTab: "internal",
+        toolLabelId: "Arsitek Link Internal",
+        toolLabelEn: "Internal Link Map",
+        title: targetPillar || tr("Peta Internal Link", "Internal Link Map"),
+        inputSummary: `Model: ${architectureModel} · Articles: ${combined.length}`,
+        resultSummary: typed.strategySummary || "",
+        rawData: typed,
+      });
     } catch (err) {
       setInternalError(
         err instanceof Error
@@ -356,7 +368,18 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
             )
         );
       }
-      setNetworkResult(data as NetworkLinkingStrategyResult);
+      const typed = data as NetworkLinkingStrategyResult;
+      setNetworkResult(typed);
+      addAiHistoryEntry({
+        moduleId: "links",
+        subTab: "network",
+        toolLabelId: "Strategi Jaringan Blog",
+        toolLabelEn: "Network Link Strategy",
+        title: `${networkMode} · ${collaborationGoal.slice(0, 60)}`,
+        inputSummary: `Mode: ${networkMode}`,
+        resultSummary: typed.topologyRecommendation || "",
+        rawData: typed,
+      });
     } catch (err) {
       setNetworkError(
         err instanceof Error

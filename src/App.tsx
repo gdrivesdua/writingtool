@@ -28,6 +28,8 @@ import {
   ChevronRight,
   Mountain,
   Check,
+  Search,
+  History,
 } from "lucide-react";
 import {
   UiLanguageContext,
@@ -89,6 +91,7 @@ import {
   AboutPage,
   ContactPage,
   DisclaimerPage,
+  MethodologyPage,
   PrivacyPolicyPage,
   TermsPage,
 } from "./components/TrustPages";
@@ -96,6 +99,12 @@ import {
   CookieConsentBanner,
   openCookieSettings,
 } from "./components/CookieConsentBanner";
+import { AiHistoryDrawer } from "./components/AiHistoryDrawer";
+import { QuickJumpModal } from "./components/QuickJumpModal";
+import {
+  AI_HISTORY_EVENT,
+  getAiHistoryEntries,
+} from "./utils/aiHistory";
 import { apiFetch } from "./utils/turnstileClient";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
@@ -134,7 +143,8 @@ type ActiveModule =
   | "contact"
   | "privacy"
   | "terms"
-  | "disclaimer";
+  | "disclaimer"
+  | "methodology";
 
 const STORAGE_ARTICLES_KEY = "penarevenue_articles_v1";
 const STORAGE_CONFIG_KEY = "penarevenue_config_v1";
@@ -519,6 +529,12 @@ export default function App() {
     return getPageSeoByPath(window.location.pathname).id;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  const [historySelectedId, setHistorySelectedId] = useState<string | null>(null);
+  const [historyCount, setHistoryCount] = useState<number>(() =>
+    typeof window === "undefined" ? 0 : getAiHistoryEntries().length
+  );
   const [hoveredFlyout, setHoveredFlyout] = useState<{
     moduleId: ActiveModule;
     label: string;
@@ -702,8 +718,25 @@ export default function App() {
     const onPopState = () => {
       setActiveModule(getPageSeoByPath(window.location.pathname).id);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setQuickJumpOpen((prev) => !prev);
+      }
+    };
+    const onHistoryUpdate = () => {
+      setHistoryCount(getAiHistoryEntries().length);
+    };
     window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener(AI_HISTORY_EVENT, onHistoryUpdate);
+    window.addEventListener("storage", onHistoryUpdate);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(AI_HISTORY_EVENT, onHistoryUpdate);
+      window.removeEventListener("storage", onHistoryUpdate);
+    };
   }, []);
 
   const lastTrackedPathRef = useRef<string | null>(null);
@@ -2022,6 +2055,42 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2.5 shrink-0">
+            {/* Quick Jump (Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => setQuickJumpOpen(true)}
+              title={tr("Pencarian Cepat (Ctrl+K)", "Quick Jump (Ctrl+K)")}
+              aria-label={tr("Pencarian Cepat", "Quick Jump")}
+              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 h-8 sm:h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-600 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden md:inline text-xs font-medium">
+                {tr("Cari...", "Jump...")}
+              </span>
+              <kbd className="hidden xl:inline-block px-1 py-0.5 text-[10px] font-mono bg-white border border-slate-200 rounded text-slate-400">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            {/* AI History Drawer */}
+            <button
+              type="button"
+              onClick={() => {
+                setHistorySelectedId(null);
+                setHistoryDrawerOpen(true);
+              }}
+              title={tr("Riwayat Hasil AI", "AI Result History")}
+              aria-label={tr("Riwayat Hasil AI", "AI Result History")}
+              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+            >
+              <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              {historyCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                  {historyCount > 99 ? "99+" : historyCount}
+                </span>
+              )}
+            </button>
+
             {/* Link ke Website Pencari Ide Nama Domain: domainname.web.id */}
             <a
               href="https://domainname.web.id"
@@ -2858,6 +2927,10 @@ export default function App() {
           {activeModule === "disclaimer" && (
             <DisclaimerPage onNavigateModule={navigateToModule} />
           )}
+
+          {activeModule === "methodology" && (
+            <MethodologyPage onNavigateModule={navigateToModule} />
+          )}
         </main>
 
         <footer className="mt-auto border-t border-slate-200 bg-white px-4 py-5 sm:px-6 lg:px-8">
@@ -2910,6 +2983,15 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => navigateToModule("methodology")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "methodology" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Metodologi & Changelog", "Methodology")}
+              </button>
+              <button
+                type="button"
                 onClick={() => openCookieSettings()}
                 className="cursor-pointer transition-colors hover:text-slate-900"
               >
@@ -2949,6 +3031,36 @@ export default function App() {
       </div>
     </div>
     <CookieConsentBanner onNavigateModule={navigateToModule} />
+    <AiHistoryDrawer
+      open={historyDrawerOpen}
+      onClose={() => setHistoryDrawerOpen(false)}
+      initialSelectedId={historySelectedId}
+      onOpenLab={(mod, subTab) => {
+        if (subTab) {
+          handleSelectSubNav(mod, subTab);
+        } else {
+          navigateToModule(mod);
+        }
+      }}
+    />
+    <QuickJumpModal
+      open={quickJumpOpen}
+      onClose={() => setQuickJumpOpen(false)}
+      navItems={NAV_ITEMS}
+      onNavigatePage={(mod) => navigateToModule(mod)}
+      onNavigateSubTab={(mod, subId) => handleSelectSubNav(mod, subId)}
+      onOpenHistory={(entryId) => {
+        setHistorySelectedId(entryId ?? null);
+        setHistoryDrawerOpen(true);
+      }}
+      onToggleLanguage={() =>
+        setUiPrefs((prev) => ({
+          ...prev,
+          language: prev.language === "en" ? "id" : "en",
+        }))
+      }
+      onOpenCookieSettings={() => openCookieSettings()}
+    />
     </ToolNavigationContext.Provider>
     </UiLanguageContext.Provider>
   );

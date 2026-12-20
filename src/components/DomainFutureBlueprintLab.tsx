@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { DomainStockItem } from "../data/domainStock";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 import type {
   BlueprintArticleIdea,
   BlueprintMarketMode,
@@ -280,6 +281,26 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
       setSavedBlueprints((prev) => {
         const filtered = prev.filter((item) => item.domain !== blueprint.domain);
         return [blueprint, ...filtered].slice(0, 25);
+      });
+      addAiHistoryEntry({
+        moduleId: "blueprint",
+        subTab: "s1",
+        toolLabelId: "Cetak Biru Domain",
+        toolLabelEn: "Domain Blueprint",
+        title: blueprint.domain,
+        inputSummary: `Domain: ${clean} · Market: ${marketOverride} · Niche: ${nicheHint.trim() || "auto"}`,
+        resultSummary: blueprint.futureOutlookSummary || blueprint.futureOutlookVerdict,
+        metrics: [
+          {
+            label: tr("Prospek", "Outlook"),
+            value: blueprint.futureOutlookVerdict,
+          },
+          {
+            label: tr("Pasar", "Market"),
+            value: blueprint.recommendedMarket,
+          },
+        ],
+        rawData: blueprint,
       });
     } catch (err) {
       const message =

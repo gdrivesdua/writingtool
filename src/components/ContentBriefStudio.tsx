@@ -5,6 +5,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface ContentBriefStudioProps {
   articles: BlogArticle[];
@@ -86,7 +87,17 @@ export const ContentBriefStudio: React.FC<ContentBriefStudioProps> = ({
             tr("Gagal menyusun content brief.", "Failed to generate brief.")
         );
       }
-      setBrief(data as ContentBriefResult);
+      const typed = data as ContentBriefResult;
+      setBrief(typed);
+      addAiHistoryEntry({
+        moduleId: "brief",
+        toolLabelId: "Arsitek Brief",
+        toolLabelEn: "Content Brief",
+        title: typed.h1Title || topic.trim(),
+        inputSummary: `Topic: ${topic.trim()} · Niche: ${niche.trim()}`,
+        resultSummary: typed.metaDescription || typed.openingHook || "",
+        rawData: typed,
+      });
     } catch (err) {
       setError(
         err instanceof Error

@@ -12,6 +12,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 import {
   displayInputToIdr,
   formatRpm,
@@ -135,10 +136,30 @@ export const TrafficRescueLab: React.FC<TrafficRescueLabProps> = ({
             )
         );
       }
-      setResult(data as ArticleAuditResult);
+      const typed = data as ArticleAuditResult;
+      setResult(typed);
       if (selectedArticle) {
-        onSaveAudit(selectedArticle.id, data as ArticleAuditResult);
+        onSaveAudit(selectedArticle.id, typed);
       }
+      addAiHistoryEntry({
+        moduleId: "rescue",
+        toolLabelId: "Bedah Traffic",
+        toolLabelEn: "Traffic Rescue",
+        title: title.trim() || url.trim() || tr("Audit Artikel", "Article Audit"),
+        inputSummary: `Niche: ${niche.trim()} · Views: ${monthlyViews} · URL: ${url.trim() || "-"}`,
+        resultSummary: typed.diagnosisSummary || typed.zeroClickReason || "",
+        metrics: [
+          {
+            label: tr("Risiko Zero-Click", "Zero-Click Risk"),
+            value: typed.zeroClickRisk,
+          },
+          {
+            label: tr("Proyeksi Boost RPM", "RPM Boost"),
+            value: `+${typed.projectedRpmBoostPercent ?? 0}%`,
+          },
+        ],
+        rawData: typed,
+      });
     } catch (err) {
       setError(
         err instanceof Error

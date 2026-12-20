@@ -21,6 +21,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface GoogleTrendsValidatorLabProps {
   onGoToBrief: (topic: string, niche: string) => void;
@@ -183,7 +184,21 @@ export const GoogleTrendsValidatorLab: React.FC<
             )
         );
       }
-      setRecommendations(data.recommendations ?? []);
+      const recs = data.recommendations ?? [];
+      setRecommendations(recs);
+      addAiHistoryEntry({
+        moduleId: "gtrends",
+        subTab: "validator",
+        toolLabelId: "Rekomendasi Google Trends",
+        toolLabelEn: "Google Trends Ideas",
+        title: `${niches} (${geo})`,
+        inputSummary: `Geo: ${geo} · Niche: ${niches}`,
+        resultSummary: tr(
+          `Menghasilkan ${recs.length} rekomendasi ide artikel dari tren live.`,
+          `Generated ${recs.length} article ideas from live trends.`
+        ),
+        rawData: recs,
+      });
     } catch (err) {
       setRecommendError(
         err instanceof Error
@@ -236,7 +251,21 @@ export const GoogleTrendsValidatorLab: React.FC<
             tr("Gagal memvalidasi ide artikel.", "Failed to validate ideas.")
         );
       }
-      setValidations(data.validations ?? []);
+      const vals = data.validations ?? [];
+      setValidations(vals);
+      addAiHistoryEntry({
+        moduleId: "gtrends",
+        subTab: "validator",
+        toolLabelId: "Validator Ide Trends",
+        toolLabelEn: "Trends Batch Validator",
+        title: lines.slice(0, 2).join(", "),
+        inputSummary: `Geo: ${geo} · Ideas: ${lines.join(" | ")}`,
+        resultSummary: tr(
+          `Memvalidasi ${vals.length} ide artikel terhadap autocomplete & tren.`,
+          `Validated ${vals.length} article ideas against autocomplete & trends.`
+        ),
+        rawData: vals,
+      });
     } catch (err) {
       setValidateError(
         err instanceof Error
@@ -300,7 +329,31 @@ export const GoogleTrendsValidatorLab: React.FC<
             )
         );
       }
-      setBalanceResult(data as SpikeVsEvergreenBalanceResult);
+      const typed = data as SpikeVsEvergreenBalanceResult;
+      setBalanceResult(typed);
+      addAiHistoryEntry({
+        moduleId: "gtrends",
+        subTab: "balance",
+        toolLabelId: "Spike vs Evergreen",
+        toolLabelEn: "Spike vs Evergreen",
+        title: `${spikeTopic.trim()} vs ${evergreenTopic.trim()}`,
+        inputSummary: `Geo: ${geo} · Niche: ${balanceNiche}`,
+        resultSummary:
+          typed.recommendedMixRatio?.rationale ||
+          typed.hubAndSpokePlan?.bridgeSummary ||
+          "",
+        metrics: [
+          {
+            label: tr("Rasio Spike", "Spike Share"),
+            value: `${typed.recommendedMixRatio?.spikePercent ?? "-"}%`,
+          },
+          {
+            label: tr("Rasio Evergreen", "Evergreen Share"),
+            value: `${typed.recommendedMixRatio?.evergreenPercent ?? "-"}%`,
+          },
+        ],
+        rawData: typed,
+      });
     } catch (err) {
       setBalanceError(
         err instanceof Error

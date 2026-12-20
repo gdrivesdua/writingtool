@@ -22,6 +22,7 @@ import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { formatMoney } from "../utils/currency";
 import { apiFetch } from "../utils/turnstileClient";
+import { addAiHistoryEntry } from "../utils/aiHistory";
 
 interface AdSenseMonetizationLabProps {
   monthlyTargetIdr: number;
@@ -225,7 +226,18 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
             )
         );
       }
-      setAuditResult(data as AdSenseAuditResult);
+      const typed = data as AdSenseAuditResult;
+      setAuditResult(typed);
+      addAiHistoryEntry({
+        moduleId: "adsense",
+        subTab: "monetization",
+        toolLabelId: "Lab AdSense",
+        toolLabelEn: "AdSense Lab",
+        title: niches.trim() || tr("Audit AdSense", "AdSense Audit"),
+        inputSummary: `Niches: ${niches.trim()} · Lang: ${primaryLanguage}`,
+        resultSummary: typed.nicheDiagnosis || typed.authorityStrategy || "",
+        rawData: typed,
+      });
     } catch (err) {
       setAuditError(
         err instanceof Error
@@ -274,7 +286,18 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
             )
         );
       }
-      setWidgetResult(data as GeneratedWidgetResult);
+      const typed = data as GeneratedWidgetResult;
+      setWidgetResult(typed);
+      addAiHistoryEntry({
+        moduleId: "adsense",
+        subTab: "widget",
+        toolLabelId: "Generator Widget",
+        toolLabelEn: "Widget Generator",
+        title: typed.title || widgetIdea.trim(),
+        inputSummary: `${widgetIdea.trim()} · Niche: ${widgetNiche}`,
+        resultSummary: typed.seoPlacementTip || typed.description || "",
+        rawData: typed,
+      });
     } catch (err) {
       setWidgetError(
         err instanceof Error

@@ -20,7 +20,8 @@ export type SeoModuleId =
   | "contact"
   | "privacy"
   | "terms"
-  | "disclaimer";
+  | "disclaimer"
+  | "methodology";
 
 export interface LocalizedPageSeo {
   title: string;
@@ -679,6 +680,35 @@ export const PAGE_SEO_LIST: PageSeoEntry[] = [
       keywords:
         "disclaimer FIGXO, batas estimasi AI, penafian simulasi AdSense",
       breadcrumbName: "Disclaimer",
+    },
+  },
+  {
+    id: "methodology",
+    path: "/methodology",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "weekly",
+    priority: "0.7",
+    featureList: [
+      "Transparent RPM & Pageviews Formulas",
+      "AI Overview Zero-Click Risk Heuristics",
+      "Editorial Policy & Product Changelog",
+    ],
+    en: {
+      title: "Methodology, Editorial Policy & Changelog – FIGXO",
+      description:
+        "Inspect FIGXO's transparent RPM/revenue formulas, AI Overview zero-click risk heuristics, editorial standards, and platform changelog.",
+      keywords:
+        "FIGXO methodology, editorial policy, RPM formula, AI Overview risk heuristic, changelog, E-E-A-T",
+      breadcrumbName: "Methodology & Changelog",
+    },
+    idLang: {
+      title: "Metodologi, Kebijakan Editorial & Changelog – FIGXO",
+      description:
+        "Lihat rumus transparan kalkulator RPM/pendapatan, aturan heuristik risiko AI Overview, standar editorial, dan catatan pembaruan FIGXO.",
+      keywords:
+        "metodologi FIGXO, kebijakan editorial, rumus RPM AdSense, heuristik risiko AI Overview, changelog",
+      breadcrumbName: "Metodologi & Changelog",
     },
   },
 ];
