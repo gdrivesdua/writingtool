@@ -96,6 +96,7 @@ import {
   CookieConsentBanner,
   openCookieSettings,
 } from "./components/CookieConsentBanner";
+import { installTurnstileApiClient } from "./utils/turnstileClient";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
 import {
@@ -698,6 +699,7 @@ export default function App() {
   }, [uiPrefs]);
 
   useEffect(() => {
+    installTurnstileApiClient();
     const onPopState = () => {
       setActiveModule(getPageSeoByPath(window.location.pathname).id);
     };

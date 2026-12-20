@@ -1784,12 +1784,27 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
   };
 
   const handleSynthesizeWithGemini = async () => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      setSynthesisError(
+        tr(
+          "Silakan login dengan akun Google Anda terlebih dahulu untuk menjalankan sintesis AI.",
+          "Please sign in with your Google account first to run AI synthesis."
+        )
+      );
+      return;
+    }
+
     setIsSynthesizing(true);
     setSynthesisError(null);
     try {
+      const idToken = await currentUser.getIdToken();
       const response = await fetch("/api/vault/synthesize", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           domain: draft.domain,
           title: draft.title || tr(`Riset ${draft.domain}`, `Research: ${draft.domain}`),
@@ -1909,9 +1924,25 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
         }
       }
 
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        setConsultError(
+          tr(
+            "Silakan login dengan akun Google Anda terlebih dahulu untuk mengirim pertanyaan konsultasi.",
+            "Please sign in with your Google account first to send a consultation question."
+          )
+        );
+        setIsConsulting(false);
+        return;
+      }
+      const idToken = await currentUser.getIdToken();
+
       const response = await fetch("/api/vault/consult", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({
           domain: draft.domain,
           title: draft.title,

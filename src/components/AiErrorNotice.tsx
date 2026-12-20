@@ -113,19 +113,24 @@ export const AiErrorNotice: React.FC<AiErrorNoticeProps> = ({
       Icon: WifiOff,
     };
   } else if (info.kind === "auth_config") {
+    const isAuthOrBot = /turnstile|login|sesi|token|anti-bot/i.test(message);
     style = {
       wrap: "bg-rose-50 border-rose-300 text-rose-950",
       sub: "text-rose-800",
       btn: "bg-rose-700 hover:bg-rose-800 text-white",
       ghostBtn: "border-rose-300 text-rose-900 hover:bg-rose-100",
-      title: tr(
-        "Layanan AI Server Belum Aktif (403)",
-        "Server AI Service Unavailable (403)"
-      ),
-      hint: tr(
-        "Pengelola situs perlu memeriksa Secret GEMINI_API_KEY di Cloudflare Pages. Sementara itu, Anda tetap bisa memakai kotak 'Salin Prompt' di bawah halaman.",
-        "The site administrator needs to verify the server GEMINI_API_KEY secret. Meanwhile, you can still use the Copy Prompt box below."
-      ),
+      title: isAuthOrBot
+        ? tr("Verifikasi Diperlukan", "Verification Required")
+        : tr(
+            "Layanan AI Server Belum Aktif (403)",
+            "Server AI Service Unavailable (403)"
+          ),
+      hint: isAuthOrBot
+        ? message
+        : tr(
+            "Pengelola situs perlu memeriksa Secret GEMINI_API_KEY di Cloudflare Pages. Sementara itu, Anda tetap bisa memakai kotak 'Salin Prompt' di bawah halaman.",
+            "The site administrator needs to verify the server GEMINI_API_KEY secret. Meanwhile, you can still use the Copy Prompt box below."
+          ),
       Icon: KeyRound,
     };
   }

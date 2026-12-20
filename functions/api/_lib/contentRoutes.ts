@@ -12,6 +12,7 @@ import {
   readJsonBody,
   runGroundedResearch,
 } from "./gemini.ts";
+import { enforceMaxBodyLength } from "./security.ts";
 
 // 1. Bedah & Penyelamatan Artikel (Traffic Rescue)
 export async function handleAnalyzeArticle(
@@ -50,6 +51,14 @@ export async function handleAnalyzeArticle(
         400
       );
     }
+
+    const lengthErr = enforceMaxBodyLength([
+      { name: "title", value: title, max: 300 },
+      { name: "url", value: url, max: 600 },
+      { name: "niche", value: niche, max: 200 },
+      { name: "contentSnippet", value: contentSnippet, max: 5000 },
+    ]);
+    if (lengthErr) return lengthErr;
 
     const ai = getAiClient(env);
     const safeViews = Number(monthlyViews ?? 10);

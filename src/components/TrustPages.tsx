@@ -438,6 +438,7 @@ export const ContactPage: React.FC<TrustNavProps> = ({ onNavigateModule }) => {
               <input
                 id="contact-name"
                 type="text"
+                maxLength={120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={tr("Contoh: Budi Santoso", "e.g., Alex Morgan")}
@@ -475,6 +476,7 @@ export const ContactPage: React.FC<TrustNavProps> = ({ onNavigateModule }) => {
               <textarea
                 id="contact-msg"
                 rows={4}
+                maxLength={2000}
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}

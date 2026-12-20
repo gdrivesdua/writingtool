@@ -42,11 +42,19 @@ export function classifyAiError(
     return "busy";
   }
   if (
+    status === 401 ||
     status === 403 ||
     code === "API_KEY_INVALID" ||
+    code === "AUTH_REQUIRED" ||
+    code === "AUTH_EXPIRED" ||
+    code === "TURNSTILE_REQUIRED" ||
+    code === "TURNSTILE_INVALID" ||
     msg.includes("api_key_invalid") ||
     msg.includes("gemini_api_key") ||
-    msg.includes("kunci api")
+    msg.includes("kunci api") ||
+    msg.includes("turnstile") ||
+    msg.includes("login google diperlukan") ||
+    msg.includes("sesi login telah kedaluwarsa")
   ) {
     return "auth_config";
   }

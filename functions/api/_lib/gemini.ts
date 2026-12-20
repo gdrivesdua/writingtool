@@ -3,6 +3,9 @@ import { GoogleGenAI } from "@google/genai";
 export interface Env {
   GEMINI_API_KEY?: string;
   APP_URL?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  VITE_TURNSTILE_SITE_KEY?: string;
+  FIREBASE_PROJECT_ID?: string;
 }
 
 export interface PagesRequestContext {
@@ -55,17 +58,18 @@ export function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-const MAX_JSON_BODY_BYTES = 2 * 1024 * 1024;
+const DEFAULT_MAX_JSON_BODY_BYTES = 256 * 1024;
 
 export async function readJsonBody<T = Record<string, unknown>>(
-  request: Request
+  request: Request,
+  maxBytes = DEFAULT_MAX_JSON_BODY_BYTES
 ): Promise<T> {
   const contentLength = request.headers.get("content-length");
-  if (contentLength && Number(contentLength) > MAX_JSON_BODY_BYTES) {
+  if (contentLength && Number(contentLength) > maxBytes) {
     throw new Error("BODY_TOO_LARGE");
   }
   const text = await request.text();
-  if (text.length > MAX_JSON_BODY_BYTES) {
+  if (text.length > maxBytes) {
     throw new Error("BODY_TOO_LARGE");
   }
   if (!text.trim()) {
@@ -202,7 +206,7 @@ export function handleGeminiError(err: unknown): Response {
   if (message === "BODY_TOO_LARGE") {
     return jsonResponse(
       {
-        error: "Ukuran payload terlalu besar (maks 2MB).",
+        error: "Ukuran payload terlalu besar (maks 256KB untuk endpoint publik, 512KB untuk Vault).",
         code: "PAYLOAD_TOO_LARGE",
       },
       413

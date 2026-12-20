@@ -141,6 +141,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={160}
               value={niche}
               onChange={(e) => setNiche(e.target.value)}
               placeholder={tr(

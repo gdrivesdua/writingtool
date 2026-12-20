@@ -216,6 +216,7 @@ TUGAS ANDA:
             </label>
             <textarea
               rows={3}
+              maxLength={300}
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -228,6 +229,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={120}
               value={niche}
               onChange={(e) => setNiche(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -240,6 +242,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={220}
               value={targetAudience}
               onChange={(e) => setTargetAudience(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -252,6 +255,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={220}
               value={monetizationGoal}
               onChange={(e) => setMonetizationGoal(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"

@@ -482,6 +482,7 @@ TUGAS ANDA:
                 </label>
                 <input
                   type="text"
+                  maxLength={120}
                   value={balanceNiche}
                   onChange={(e) => setBalanceNiche(e.target.value)}
                   placeholder={tr("Misal: Teknologi & AI", "E.g.: Tech & AI")}
@@ -495,6 +496,7 @@ TUGAS ANDA:
                 </label>
                 <input
                   type="text"
+                  maxLength={180}
                   value={spikeTopic}
                   onChange={(e) => setSpikeTopic(e.target.value)}
                   placeholder={tr(
@@ -515,6 +517,7 @@ TUGAS ANDA:
                   </label>
                   <input
                     type="text"
+                    maxLength={180}
                     value={evergreenTopic}
                     onChange={(e) => setEvergreenTopic(e.target.value)}
                     placeholder={tr(
@@ -1031,6 +1034,7 @@ TUGAS ANDA:
                   </label>
                   <textarea
                     rows={4}
+                    maxLength={1000}
                     value={ideasInput}
                     onChange={(e) => setIdeasInput(e.target.value)}
                     placeholder={tr(

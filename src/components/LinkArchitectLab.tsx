@@ -822,6 +822,7 @@ TUGAS ANDA:
               </label>
               <input
                 type="text"
+                maxLength={220}
                 value={targetPillar}
                 onChange={(e) => setTargetPillar(e.target.value)}
                 placeholder={tr(
@@ -841,6 +842,7 @@ TUGAS ANDA:
               </label>
               <textarea
                 rows={4}
+                maxLength={4000}
                 value={extraArticlesText}
                 onChange={(e) => setExtraArticlesText(e.target.value)}
                 placeholder={tr(
@@ -1393,6 +1395,7 @@ TUGAS ANDA:
                 </label>
                 <input
                   type="text"
+                  maxLength={600}
                   value={ownBlogsDescription}
                   onChange={(e) => setOwnBlogsDescription(e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -1408,6 +1411,7 @@ TUGAS ANDA:
                 </label>
                 <input
                   type="text"
+                  maxLength={300}
                   value={partnerProfile}
                   onChange={(e) => setPartnerProfile(e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -1421,6 +1425,7 @@ TUGAS ANDA:
                   </label>
                   <input
                     type="text"
+                    maxLength={300}
                     value={collaborationGoal}
                     onChange={(e) => setCollaborationGoal(e.target.value)}
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"

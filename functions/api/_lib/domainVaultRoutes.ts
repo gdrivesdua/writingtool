@@ -744,12 +744,12 @@ export async function handleVaultSynthesize(
       personalNotes?: string;
       language?: "id" | "en";
       preferredModel?: string;
-    }>(request);
+    }>(request, 512 * 1024);
 
     const { domain, title, promptText, answers, personalNotes, language } = body;
 
-    const safeDomain = (domain || "").trim();
-    const safeTitle = (title || "").trim();
+    const safeDomain = (domain || "").trim().slice(0, 253);
+    const safeTitle = (title || "").trim().slice(0, 220);
     const safeAnswers = answers && typeof answers === "object" ? answers : {};
     const filledEntries = Object.entries(safeAnswers).filter(
       ([, val]) => typeof val === "string" && val.trim().length > 0
@@ -874,9 +874,9 @@ export async function handleVaultConsult(
       question?: string;
       language?: "id" | "en";
       preferredModel?: string;
-    }>(request);
+    }>(request, 512 * 1024);
 
-    const safeQuestion = (question || "").trim();
+    const safeQuestion = (question || "").trim().slice(0, 4000);
     if (!safeQuestion) {
       return jsonResponse(
         {
@@ -889,8 +889,8 @@ export async function handleVaultConsult(
       );
     }
 
-    const safeDomain = (domain || "").trim();
-    const safeTitle = (title || "").trim();
+    const safeDomain = (domain || "").trim().slice(0, 253);
+    const safeTitle = (title || "").trim().slice(0, 220);
     const safeAnswers = answers && typeof answers === "object" ? answers : {};
     const filledEntries = Object.entries(safeAnswers).filter(
       ([, val]) => typeof val === "string" && val.trim().length > 0

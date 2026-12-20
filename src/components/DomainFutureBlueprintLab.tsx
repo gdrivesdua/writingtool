@@ -414,6 +414,7 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
               <input
                 id="blueprint-domain-input"
                 type="text"
+                maxLength={253}
                 list="inventory-domains-list"
                 value={domainInput}
                 onChange={(e) => handleSelectInventoryDomain(e.target.value)}
@@ -469,6 +470,7 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
               <input
                 id="blueprint-niche-input"
                 type="text"
+                maxLength={220}
                 value={nicheHint}
                 onChange={(e) => setNicheHint(e.target.value)}
                 placeholder={tr(
@@ -494,6 +496,7 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
               <input
                 id="blueprint-extra-input"
                 type="text"
+                maxLength={600}
                 value={extraContext}
                 onChange={(e) => setExtraContext(e.target.value)}
                 placeholder={tr(

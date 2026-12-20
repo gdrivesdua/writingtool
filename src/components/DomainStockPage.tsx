@@ -1633,6 +1633,7 @@ TUGAS ANDA:
           <div ref={checkBoxRef} className="relative flex-1 min-w-0">
             <input
               type="text"
+              maxLength={253}
               value={checkDomainInput}
               onFocus={() => setCheckDropdownOpen(true)}
               onChange={(e) => {

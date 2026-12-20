@@ -364,6 +364,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={220}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={tr(
@@ -400,6 +401,7 @@ TUGAS ANDA:
             </label>
             <input
               type="text"
+              maxLength={160}
               value={targetKeyword}
               onChange={(e) => setTargetKeyword(e.target.value)}
               placeholder={tr(
@@ -417,6 +419,7 @@ TUGAS ANDA:
               </label>
               <input
                 type="text"
+                maxLength={120}
                 value={niche}
                 onChange={(e) => setNiche(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white"
@@ -473,6 +476,7 @@ TUGAS ANDA:
             </label>
             <textarea
               rows={4}
+              maxLength={4000}
               value={draftContent}
               onChange={(e) => setDraftContent(e.target.value)}
               placeholder={tr(

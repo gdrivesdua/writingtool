@@ -477,6 +477,7 @@ TUGAS ANDA:
               </label>
               <input
                 type="text"
+                maxLength={253}
                 value={domainOrSubdomain}
                 onChange={(e) => setDomainOrSubdomain(e.target.value)}
                 placeholder={tr(
@@ -520,6 +521,7 @@ TUGAS ANDA:
               </label>
               <input
                 type="text"
+                maxLength={220}
                 value={topicTheme}
                 onChange={(e) => setTopicTheme(e.target.value)}
                 placeholder={tr(
@@ -546,6 +548,7 @@ TUGAS ANDA:
               </label>
               <input
                 type="text"
+                maxLength={220}
                 value={articleTitle}
                 onChange={(e) => setArticleTitle(e.target.value)}
                 placeholder={tr(
