@@ -689,6 +689,8 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  const lastTrackedPathRef = useRef<string | null>(null);
+
   useEffect(() => {
     const page = getPageSeoByModule(activeModule);
     const lang: "en" | "id" = uiPrefs.language === "id" ? "id" : "en";
@@ -702,6 +704,25 @@ export default function App() {
     }
 
     document.title = meta.title;
+
+    if (lastTrackedPathRef.current === null) {
+      // Initial page_view is already fired by gtag('config', 'G-FNVWHWTMN5') in index.html
+      lastTrackedPathRef.current = page.path;
+    } else if (lastTrackedPathRef.current !== page.path) {
+      lastTrackedPathRef.current = page.path;
+      const gtagFn = (
+        window as Window & {
+          gtag?: (...args: unknown[]) => void;
+        }
+      ).gtag;
+      if (typeof gtagFn === "function") {
+        gtagFn("event", "page_view", {
+          page_title: meta.title,
+          page_path: page.path,
+          page_location: canonicalUrl,
+        });
+      }
+    }
 
     const setMetaTag = (
       selector: string,
