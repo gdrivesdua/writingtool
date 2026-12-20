@@ -1,16 +1,10 @@
 #:schema node_modules/wrangler/config-schema.json
 name = "figxo"
-main = "worker/index.ts"
+pages_build_output_dir = "./dist"
 compatibility_date = "2025-01-01"
-
-[assets]
-directory = "./dist"
-binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
 
 [vars]
 APP_URL = "https://figxo.com"
-# Set API_ORIGIN in Cloudflare Workers Dashboard -> Settings -> Variables and Secrets
+# Set API_ORIGIN in Cloudflare Pages Dashboard -> Settings -> Environment variables
 # to your deployed Node.js server.ts HTTPS origin (e.g. https://figxo-api-xxxx.run.app)
-# so /api/* routes (Gemini AI, RDAP, DNS/TLS footprint audit) work seamlessly.
+# so functions/api/[[path]].ts can proxy /api/* requests securely.

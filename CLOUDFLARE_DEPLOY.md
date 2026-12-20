@@ -1,57 +1,66 @@
-# Panduan Menghubungkan GitHub Repo → Cloudflare Workers (`figxo.com`)
+# Panduan Deploy GitHub Repo → Cloudflare Pages (`figxo.com`)
 
-Repository ini sudah dikonfigurasi untuk **Cloudflare Workers with Static Assets** (`npx wrangler deploy`):
-- `wrangler.toml` — entrypoint `worker/index.ts`, static assets `./dist`, SPA fallback (`not_found_handling = "single-page-application"`), dan `run_worker_first = ["/api/*"]`
-- `worker/index.ts` — melayani aset statis dari `./dist` dan meneruskan `/api/*` secara aman ke backend Node.js (`server.ts`) melalui variabel **`API_ORIGIN`**
+Repository ini sudah dikonfigurasi penuh untuk **Cloudflare Pages**:
+- `wrangler.toml` — `name = "figxo"`, `pages_build_output_dir = "./dist"`
+- `public/_redirects` — routing SPA (`/* /index.html 200`) untuk semua 16 route bersih
 - `public/_headers` — header keamanan & cache aset statis
-- `public/robots.txt` & `public/sitemap.xml` — mengarah ke `https://figxo.com`
-- `functions/api/[[path]].ts` — tetap tersedia jika suatu saat memakai Cloudflare Pages klasik (`npx wrangler pages deploy dist`)
+- `public/robots.txt` & `public/sitemap.xml` — statis mengarah ke `https://figxo.com`
+- `functions/api/[[path]].ts` — Cloudflare Pages Function untuk proxy aman `/api/*` ke backend Node.js (`server.ts`) melalui variabel **`API_ORIGIN`**
 
-> **Catatan Firestore:** Anda **tidak perlu** memindahkan data Firestore ke Cloudflare D1. Firebase Auth & Firestore dipanggil langsung dari browser ke server Google.
-
----
-
-## 1. Tambahkan `figxo.com` ke Firebase Authorized Domains *(Wajib)*
-
-1. Buka langsung:  
-   `https://console.firebase.google.com/project/loyal-voyager-5skhn/authentication/settings`
-2. Pilih tab **Settings** → gulir ke **Authorized domains** → klik **Add domain**.
-3. Masukkan **`figxo.com`** (plus **`www.figxo.com`** dan subdomain `*.workers.dev` jika perlu mengetes login sebelum DNS berpindah).
+> **Catatan Firestore:** Anda **tidak perlu** memindahkan data Firestore ke Cloudflare D1. Firebase Auth & Firestore tetap dipanggil langsung dari browser.
 
 ---
 
-## 2. Pengaturan Build & Deploy di Cloudflare Workers (GitHub Integration)
+## 1. Pastikan Membuat Proyek **Pages** *(Bukan Workers!)*
 
-1. Push seluruh perubahan repo ini ke GitHub.
-2. Di **Cloudflare Dashboard → Workers & Pages → figxo → Settings → Build**:
+Di Cloudflare Dashboard terbaru, tombol utama sering mengarah ke **Workers**. Agar tidak salah lagi:
+
+1. Buka **Cloudflare Dashboard → Workers & Pages → Create**.
+2. Di bagian bawah halaman (atau tab **Pages**), klik **"Looking to deploy Pages? Get started"** (atau **Pages → Import an existing Git repository**).
+3. Pilih repository GitHub Anda.
+4. Isi konfigurasi build:
+   - **Production branch:** `main` *(sesuaikan branch utama repo Anda)*
+   - **Framework preset:** `Vite`
    - **Build command:** `npm run build`
-   - **Deploy command:** `npx wrangler deploy` *(default — sekarang sudah cocok dengan `wrangler.toml`!)*
-3. Di **Settings → Variables and Secrets**, tambahkan:
+   - **Build output directory:** `dist`
+   - **Root directory:** *(kosongkan)*
+   - *(Jika ada kolom Deploy command di project lama, gunakan **`npx wrangler pages deploy dist`**, bukan `npx wrangler deploy`.)*
+5. Di bagian **Environment variables**, tambahkan:
+   - `NODE_VERSION` = `20`
    - `APP_URL` = `https://figxo.com`
-   - `API_ORIGIN` = URL `https://...` backend Node.js Anda yang menjalankan `server.ts` *(tanpa garis miring di akhir)*
-4. Klik **Retry deployment** (atau `git push` commit baru).
+   - `API_ORIGIN` = URL `https://...` backend Node.js Anda (`server.ts`) tanpa garis miring di akhir
+6. Klik **Save and Deploy**.
 
-*(Jika Anda justru ingin memakai Cloudflare Pages klasik, cukup ganti Deploy command menjadi `npx wrangler pages deploy dist`.)*
+*(Jangan lupa push/sync perubahan terbaru dari AI Studio ke GitHub sebelum deploy.)*
 
 ---
 
-## 3. Sambungkan Domain `figxo.com`
+## 2. Tambahkan `figxo.com` ke Firebase Authorized Domains
+
+1. Buka: `https://console.firebase.google.com/project/loyal-voyager-5skhn/authentication/settings`
+2. Tab **Settings → Authorized domains → Add domain**.
+3. Tambahkan **`figxo.com`** (dan **`www.figxo.com`** / **`figxo.pages.dev`** bila perlu).
+
+---
+
+## 3. Pasang Custom Domain `figxo.com`
 
 1. Pastikan nameserver `figxo.com` di registrar (**CV. Rumahweb Indonesia**) sudah diarahkan ke Cloudflare (status **Active**).
-2. Di proyek Cloudflare → **Settings → Domains & Routes → Add → Custom Domain** → masukkan **`figxo.com`**.
+2. Di proyek Cloudflare Pages → tab **Custom domains → Set up a custom domain** → masukkan **`figxo.com`**.
+3. *(Opsional)* Tambahkan `figxo.site` dan `figxo.space` dengan Redirect Rule 301 ke `https://figxo.com`.
 
 ---
 
 ## 4. Aktifkan Endpoint `/api/*` (`API_ORIGIN`)
 
-Karena `server.ts` memakai modul Node.js (`express`, `node:dns/promises`, `node:tls`, `node:net`), jalankan `server.ts` di host Node.js (Cloud Run, Railway, Fly.io, atau VPS Singapura) dengan `npm run build && npm start` dan env vars `NODE_ENV=production`, `GEMINI_API_KEY`, `APP_URL=https://figxo.com`. Lalu isi URL HTTPS-nya ke variabel **`API_ORIGIN`** di Cloudflare.
+Jalankan `server.ts` di host Node.js (Cloud Run, Railway, Fly.io, atau VPS Singapura) dengan `npm run build && npm start` dan env vars `NODE_ENV=production`, `GEMINI_API_KEY`, `APP_URL=https://figxo.com`. Lalu isi URL HTTPS-nya ke variabel **`API_ORIGIN`** di **Cloudflare Pages → Settings → Environment variables**, kemudian **Retry deployment**.
 
 ---
 
-## 5. Checklist Verifikasi
+## 5. Verifikasi
 
-- [ ] `https://figxo.com` memuat aplikasi tanpa error
+- [ ] `https://figxo.com` memuat aplikasi dengan normal
 - [ ] Refresh langsung di `https://figxo.com/domain-stock` tidak 404
 - [ ] `https://figxo.com/robots.txt` dan `https://figxo.com/sitemap.xml` tampil normal
 - [ ] `https://figxo.com/api/health` mengembalikan `{"ok":true,...}`
-- [ ] Login Google & simpan catatan di **Domain AI Vault** berhasil
+- [ ] Login Google & **Domain AI Vault** berjalan normal
