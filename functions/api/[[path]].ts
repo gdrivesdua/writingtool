@@ -1,110 +1,151 @@
-interface Env {
-  API_ORIGIN?: string;
+import { PagesRequestContext, jsonResponse } from "./_lib/gemini.ts";
+import {
+  handleAdsenseAudit,
+  handleAiReplacementWarning,
+  handleAnalyzeArticle,
+  handleGenerateBrief,
+  handleGenerateWidget,
+  handleMicrotoolOpportunities,
+  handleTrendRadar,
+} from "./_lib/contentRoutes.ts";
+import {
+  handleGoogleTrendsBalance,
+  handleGoogleTrendsLive,
+  handleGoogleTrendsRecommend,
+  handleGoogleTrendsValidate,
+  handleLinkArchitectInternal,
+  handleLinkArchitectNetwork,
+} from "./_lib/trendsLinkRoutes.ts";
+import {
+  handleDomainCheckAge,
+  handleDomainFootprintAudit,
+  handleDomainFutureBlueprint,
+  handleDomainSerpGrounding,
+  handleVaultConsult,
+  handleVaultSynthesize,
+} from "./_lib/domainVaultRoutes.ts";
+
+type RouteHandler = (context: PagesRequestContext) => Promise<Response> | Response;
+
+interface RouteEntry {
+  method: "GET" | "POST";
+  handler: RouteHandler;
 }
 
-interface PagesRequestContext {
-  request: Request;
-  env: Env;
-}
+const ROUTES: Record<string, RouteEntry> = {
+  "/api/health": {
+    method: "GET",
+    handler: () =>
+      jsonResponse({
+        ok: true,
+        runtime: "cloudflare-pages-functions",
+        timestamp: new Date().toISOString(),
+      }),
+  },
+  "/api/analyze-article": {
+    method: "POST",
+    handler: ({ request, env }) => handleAnalyzeArticle(request, env),
+  },
+  "/api/trend-radar": {
+    method: "POST",
+    handler: ({ request, env }) => handleTrendRadar(request, env),
+  },
+  "/api/adsense-audit": {
+    method: "POST",
+    handler: ({ request, env }) => handleAdsenseAudit(request, env),
+  },
+  "/api/generate-widget": {
+    method: "POST",
+    handler: ({ request, env }) => handleGenerateWidget(request, env),
+  },
+  "/api/generate-brief": {
+    method: "POST",
+    handler: ({ request, env }) => handleGenerateBrief(request, env),
+  },
+  "/api/google-trends/live": {
+    method: "GET",
+    handler: ({ request }) => handleGoogleTrendsLive(request),
+  },
+  "/api/google-trends/recommend": {
+    method: "POST",
+    handler: ({ request, env }) => handleGoogleTrendsRecommend(request, env),
+  },
+  "/api/google-trends/validate": {
+    method: "POST",
+    handler: ({ request, env }) => handleGoogleTrendsValidate(request, env),
+  },
+  "/api/google-trends/balance": {
+    method: "POST",
+    handler: ({ request, env }) => handleGoogleTrendsBalance(request, env),
+  },
+  "/api/ai-replacement-warning": {
+    method: "POST",
+    handler: ({ request, env }) => handleAiReplacementWarning(request, env),
+  },
+  "/api/link-architect/internal": {
+    method: "POST",
+    handler: ({ request, env }) => handleLinkArchitectInternal(request, env),
+  },
+  "/api/link-architect/network": {
+    method: "POST",
+    handler: ({ request, env }) => handleLinkArchitectNetwork(request, env),
+  },
+  "/api/domains/check-age": {
+    method: "GET",
+    handler: ({ request }) => handleDomainCheckAge(request),
+  },
+  "/api/domains/footprint-audit": {
+    method: "GET",
+    handler: ({ request }) => handleDomainFootprintAudit(request),
+  },
+  "/api/domains/serp-grounding": {
+    method: "POST",
+    handler: ({ request, env }) => handleDomainSerpGrounding(request, env),
+  },
+  "/api/microtool-opportunities": {
+    method: "POST",
+    handler: ({ request, env }) => handleMicrotoolOpportunities(request, env),
+  },
+  "/api/vault/synthesize": {
+    method: "POST",
+    handler: ({ request, env }) => handleVaultSynthesize(request, env),
+  },
+  "/api/vault/consult": {
+    method: "POST",
+    handler: ({ request, env }) => handleVaultConsult(request, env),
+  },
+  "/api/domains/future-blueprint": {
+    method: "POST",
+    handler: ({ request, env }) => handleDomainFutureBlueprint(request, env),
+  },
+};
 
-const HOP_BY_HOP_REQUEST_HEADERS = new Set([
-  "host",
-  "connection",
-  "content-length",
-  "keep-alive",
-  "proxy-authenticate",
-  "proxy-authorization",
-  "te",
-  "trailer",
-  "transfer-encoding",
-  "upgrade",
-]);
+export async function onRequest(
+  context: PagesRequestContext
+): Promise<Response> {
+  const url = new URL(context.request.url);
+  const pathname = url.pathname.replace(/\/+$/, "") || "/";
+  const route = ROUTES[pathname];
 
-function jsonResponse(body: Record<string, unknown>, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    },
-  });
-}
+  if (!route) {
+    return jsonResponse({ error: "Endpoint API tidak ditemukan." }, 404);
+  }
 
-export async function onRequest(context: PagesRequestContext): Promise<Response> {
-  const { request, env } = context;
-  const rawOrigin = (env.API_ORIGIN || "").trim();
-
-  if (!rawOrigin) {
-    return jsonResponse(
+  if (context.request.method.toUpperCase() !== route.method) {
+    return new Response(
+      JSON.stringify({
+        error: `Metode ${context.request.method} tidak didukung. Gunakan ${route.method}.`,
+      }),
       {
-        error:
-          "API_ORIGIN is not configured on Cloudflare Pages. Set API_ORIGIN to your deployed Node.js server.ts HTTPS URL to enable /api/* endpoints.",
-      },
-      503
+        status: 405,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          Allow: route.method,
+        },
+      }
     );
   }
 
-  let parsedOrigin: URL;
-  try {
-    parsedOrigin = new URL(rawOrigin);
-  } catch {
-    return jsonResponse({ error: "API_ORIGIN must be a valid HTTPS URL." }, 500);
-  }
-
-  if (parsedOrigin.protocol !== "https:") {
-    return jsonResponse({ error: "API_ORIGIN must use the https:// protocol." }, 500);
-  }
-
-  const incomingUrl = new URL(request.url);
-  if (parsedOrigin.origin === incomingUrl.origin) {
-    return jsonResponse(
-      { error: "API_ORIGIN must not point to the same Cloudflare Pages origin." },
-      500
-    );
-  }
-
-  // Only allow forwarding /api/* paths to the configured backend origin.
-  if (!incomingUrl.pathname.startsWith("/api/")) {
-    return jsonResponse({ error: "Not found." }, 404);
-  }
-
-  const targetUrl = `${parsedOrigin.origin}${incomingUrl.pathname}${incomingUrl.search}`;
-  const forwardHeaders = new Headers();
-
-  request.headers.forEach((value, key) => {
-    const lower = key.toLowerCase();
-    if (HOP_BY_HOP_REQUEST_HEADERS.has(lower) || lower.startsWith("cf-")) {
-      return;
-    }
-    forwardHeaders.set(key, value);
-  });
-
-  forwardHeaders.set("x-forwarded-host", incomingUrl.host);
-  forwardHeaders.set("x-forwarded-proto", incomingUrl.protocol.replace(":", ""));
-
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-
-  try {
-    const upstream = await fetch(targetUrl, {
-      method: request.method,
-      headers: forwardHeaders,
-      body: hasBody ? request.body : undefined,
-      redirect: "manual",
-    });
-
-    const responseHeaders = new Headers(upstream.headers);
-    responseHeaders.delete("transfer-encoding");
-    responseHeaders.delete("content-length");
-
-    return new Response(upstream.body, {
-      status: upstream.status,
-      statusText: upstream.statusText,
-      headers: responseHeaders,
-    });
-  } catch {
-    return jsonResponse(
-      { error: "Unable to reach the configured FIGXO API backend." },
-      502
-    );
-  }
+  return await route.handler(context);
 }

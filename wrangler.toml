@@ -2,9 +2,11 @@
 name = "figxo"
 pages_build_output_dir = "./dist"
 compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
 
 [vars]
 APP_URL = "https://figxo.com"
-# Set API_ORIGIN in Cloudflare Pages Dashboard -> Settings -> Environment variables
-# to your deployed Node.js server.ts HTTPS origin (e.g. https://figxo-api-xxxx.run.app)
-# so functions/api/[[path]].ts can proxy /api/* requests securely.
+# Set GEMINI_API_KEY as an encrypted Secret in:
+# Cloudflare Pages Dashboard -> Settings -> Variables and Secrets (Production & Preview)
+# No API_ORIGIN or separate Node.js backend server is required.
+
