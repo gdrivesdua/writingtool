@@ -85,6 +85,12 @@ import { MicroToolOpportunityLab } from "./components/MicroToolOpportunityLab";
 import { GlossaryPage } from "./components/GlossaryPage";
 import { HowToPage } from "./components/HowToPage";
 import { DocumentationPage } from "./components/DocumentationPage";
+import {
+  AboutPage,
+  ContactPage,
+  DisclaimerPage,
+  PrivacyPolicyPage,
+} from "./components/TrustPages";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
 import {
@@ -117,7 +123,11 @@ type ActiveModule =
   | "vault"
   | "glossary"
   | "howto"
-  | "docs";
+  | "docs"
+  | "about"
+  | "contact"
+  | "privacy"
+  | "disclaimer";
 
 const STORAGE_ARTICLES_KEY = "penarevenue_articles_v1";
 const STORAGE_CONFIG_KEY = "penarevenue_config_v1";
@@ -1507,8 +1517,42 @@ export default function App() {
     };
   }, []);
 
+  const trustNavMap: Partial<
+    Record<
+      ActiveModule,
+      { label: string; labelEn: string; breadcrumb: string; breadcrumbEn: string }
+    >
+  > = {
+    about: {
+      label: "Tentang Kami",
+      labelEn: "About Us",
+      breadcrumb: "FIGXO / Profil & Pendiri",
+      breadcrumbEn: "FIGXO / Profile & Founder",
+    },
+    contact: {
+      label: "Kontak",
+      labelEn: "Contact",
+      breadcrumb: "FIGXO / Dukungan & Pertanyaan",
+      breadcrumbEn: "FIGXO / Support & Inquiries",
+    },
+    privacy: {
+      label: "Kebijakan Privasi",
+      labelEn: "Privacy Policy",
+      breadcrumb: "FIGXO / Privasi & Cookie",
+      breadcrumbEn: "FIGXO / Privacy & Cookies",
+    },
+    disclaimer: {
+      label: "Disclaimer",
+      labelEn: "Disclaimer",
+      breadcrumb: "FIGXO / Syarat & Batasan",
+      breadcrumbEn: "FIGXO / Terms & Limitations",
+    },
+  };
+
   const currentNav =
-    NAV_ITEMS.find((n) => n.id === activeModule) ?? NAV_ITEMS[0];
+    NAV_ITEMS.find((n) => n.id === activeModule) ??
+    trustNavMap[activeModule] ??
+    NAV_ITEMS[0];
 
   return (
     <UiLanguageContext.Provider
@@ -2782,7 +2826,93 @@ export default function App() {
               onSubNavChange={subNavCallbacks.docs}
             />
           )}
+          {activeModule === "about" && (
+            <AboutPage onNavigateModule={navigateToModule} />
+          )}
+
+          {activeModule === "contact" && (
+            <ContactPage onNavigateModule={navigateToModule} />
+          )}
+
+          {activeModule === "privacy" && (
+            <PrivacyPolicyPage onNavigateModule={navigateToModule} />
+          )}
+
+          {activeModule === "disclaimer" && (
+            <DisclaimerPage onNavigateModule={navigateToModule} />
+          )}
         </main>
+
+        <footer className="mt-auto border-t border-slate-200 bg-white px-4 py-5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+              <button
+                type="button"
+                onClick={() => navigateToModule("about")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "about" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Tentang Kami", "About Us")}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToModule("contact")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "contact" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Kontak", "Contact")}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToModule("privacy")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "privacy" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Kebijakan Privasi", "Privacy Policy")}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToModule("disclaimer")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "disclaimer" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                Disclaimer
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToModule("howto")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "howto" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Panduan", "How To Guide")}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToModule("glossary")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "glossary" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Glosarium", "Glossary")}
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <a
+                href="mailto:figxo.com@gmail.com"
+                className="hover:text-slate-900 transition-colors"
+              >
+                figxo.com@gmail.com
+              </a>
+              <span aria-hidden="true">·</span>
+              <span>© 2026 FIGXO</span>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
     </ToolNavigationContext.Provider>

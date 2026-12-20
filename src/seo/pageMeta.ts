@@ -15,7 +15,11 @@ export type SeoModuleId =
   | "vault"
   | "glossary"
   | "howto"
-  | "docs";
+  | "docs"
+  | "about"
+  | "contact"
+  | "privacy"
+  | "disclaimer";
 
 export interface LocalizedPageSeo {
   title: string;
@@ -534,6 +538,118 @@ export const PAGE_SEO_LIST: PageSeoEntry[] = [
       keywords:
         "dokumentasi FIGXO, SOP micro-tool SEO, panduan deploy, referensi workbench blogger",
       breadcrumbName: "Dokumentasi",
+    },
+  },
+  {
+    id: "about",
+    path: "/about",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "monthly",
+    priority: "0.7",
+    featureList: [
+      "Platform Mission & Editorial Principles",
+      "Founder & Author Bio (E-E-A-T)",
+    ],
+    en: {
+      title: "About Us – Andreas Roy Wikan – FIGXO",
+      description:
+        "Meet Andreas Roy Wikan, founder of FIGXO and Senior Web Developer with 15+ years of experience building data-driven websites, SEO frameworks, and publisher tools.",
+      keywords:
+        "about FIGXO, Andreas Roy Wikan, founder, web developer Yogyakarta, SEO workbench author",
+      breadcrumbName: "About Us",
+    },
+    idLang: {
+      title: "Tentang Kami – Andreas Roy Wikan – FIGXO",
+      description:
+        "Kenali Andreas Roy Wikan, pendiri FIGXO dan Senior Web Developer berpengalaman 15+ tahun di bidang pengembangan web, struktur data, dan SEO.",
+      keywords:
+        "tentang FIGXO, Andreas Roy Wikan, pendiri FIGXO, web developer Yogyakarta, profil penulis",
+      breadcrumbName: "Tentang Kami",
+    },
+  },
+  {
+    id: "contact",
+    path: "/contact",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "monthly",
+    priority: "0.6",
+    featureList: [
+      "Direct Editorial & Technical Support Email",
+      "Partnerships, Feedback & Privacy Inquiries",
+    ],
+    en: {
+      title: "Contact – FIGXO",
+      description:
+        "Contact the FIGXO team at figxo.com@gmail.com for product feedback, bug reports, collaboration inquiries, or privacy and data questions.",
+      keywords:
+        "contact FIGXO, figxo.com@gmail.com, publisher workbench support, collaboration",
+      breadcrumbName: "Contact",
+    },
+    idLang: {
+      title: "Kontak – FIGXO",
+      description:
+        "Hubungi tim FIGXO melalui figxo.com@gmail.com untuk masukan fitur, laporan kendala, kerjasama, atau pertanyaan privasi data.",
+      keywords:
+        "kontak FIGXO, figxo.com@gmail.com, dukungan teknis FIGXO, kerjasama",
+      breadcrumbName: "Kontak",
+    },
+  },
+  {
+    id: "privacy",
+    path: "/privacy-policy",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "monthly",
+    priority: "0.5",
+    featureList: [
+      "Google Analytics 4 & AdSense Cookie Disclosure",
+      "LocalStorage, Firebase Auth & Firestore Scope",
+    ],
+    en: {
+      title: "Privacy Policy – FIGXO",
+      description:
+        "Read how FIGXO handles local browser storage, optional Google Sign-In/Firestore, Google Analytics 4, and Google AdSense advertising cookies.",
+      keywords:
+        "FIGXO privacy policy, AdSense cookies policy, Google Analytics disclosure, data privacy",
+      breadcrumbName: "Privacy Policy",
+    },
+    idLang: {
+      title: "Kebijakan Privasi – FIGXO",
+      description:
+        "Pelajari bagaimana FIGXO mengelola penyimpanan lokal browser, login Google/Firestore opsional, Google Analytics 4, dan cookie iklan Google AdSense.",
+      keywords:
+        "kebijakan privasi FIGXO, cookie AdSense, Google Analytics, privasi data",
+      breadcrumbName: "Kebijakan Privasi",
+    },
+  },
+  {
+    id: "disclaimer",
+    path: "/disclaimer",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "monthly",
+    priority: "0.5",
+    featureList: [
+      "AI & Calculator Estimate Limitations",
+      "Third-Party Trademark Notice & Governing Law",
+    ],
+    en: {
+      title: "Disclaimer & Terms – FIGXO",
+      description:
+        "Important disclaimers covering AI-assisted audits, AdSense RPM estimates, external data checks, third-party trademarks, and governing law in Indonesia.",
+      keywords:
+        "FIGXO disclaimer, terms of use, SEO tool limitations, Indonesia governing law",
+      breadcrumbName: "Disclaimer",
+    },
+    idLang: {
+      title: "Disclaimer & Ketentuan – FIGXO",
+      description:
+        "Penafian resmi terkait hasil analisis AI, simulasi RPM AdSense, pengecekan data eksternal, merek dagang pihak ketiga, dan hukum yang berlaku di Indonesia.",
+      keywords:
+        "disclaimer FIGXO, ketentuan penggunaan, batas estimasi AI, hukum Indonesia",
+      breadcrumbName: "Disclaimer",
     },
   },
 ];
