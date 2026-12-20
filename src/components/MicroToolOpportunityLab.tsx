@@ -13,6 +13,7 @@ import {
 import type { DomainStockItem } from "../data/domainStock";
 import type { MicroToolOpportunityResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface MicroToolOpportunityLabProps {
@@ -245,8 +246,8 @@ export const MicroToolOpportunityLab: React.FC<
     }
   };
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAnalyze = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (
       !domainOrSubdomain.trim() &&
       !topicTheme.trim() &&
@@ -664,9 +665,12 @@ TUGAS ANDA:
           )}
 
           {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-800">
-              {errorMsg}
-            </div>
+            <AiErrorNotice
+              message={errorMsg}
+              onRetry={() => handleAnalyze()}
+              isRetrying={loading}
+              onDismiss={() => setErrorMsg(null)}
+            />
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">

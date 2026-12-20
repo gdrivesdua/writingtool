@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { FileText, Copy, Check, AlertTriangle } from "lucide-react";
 import type { BlogArticle, ContentBriefResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface ContentBriefStudioProps {
@@ -50,8 +51,8 @@ export const ContentBriefStudio: React.FC<ContentBriefStudioProps> = ({
     if (initialNiche) setNiche(initialNiche);
   }, [initialTopic, initialNiche]);
 
-  const handleGenerateBrief = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGenerateBrief = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!topic.trim()) {
       setError(
         tr(
@@ -265,10 +266,12 @@ TUGAS ANDA:
           </p>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <AiErrorNotice
+              message={error}
+              onRetry={() => handleGenerateBrief()}
+              isRetrying={loading}
+              onDismiss={() => setError(null)}
+            />
           )}
 
           <button

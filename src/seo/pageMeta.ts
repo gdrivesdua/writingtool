@@ -19,6 +19,7 @@ export type SeoModuleId =
   | "about"
   | "contact"
   | "privacy"
+  | "terms"
   | "disclaimer";
 
 export interface LocalizedPageSeo {
@@ -625,6 +626,34 @@ export const PAGE_SEO_LIST: PageSeoEntry[] = [
     },
   },
   {
+    id: "terms",
+    path: "/terms",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "monthly",
+    priority: "0.5",
+    featureList: [
+      "Acceptable Use & Fair Quota Policy",
+      "Account Access, IP Rights & Liability Terms",
+    ],
+    en: {
+      title: "Terms of Service – FIGXO",
+      description:
+        "Review FIGXO's Terms of Service covering acceptable use, AI API fair usage, localStorage & optional account terms, intellectual property, and Indonesian governing law.",
+      keywords:
+        "FIGXO terms of service, terms of use, acceptable use policy, fair usage AI tools",
+      breadcrumbName: "Terms of Service",
+    },
+    idLang: {
+      title: "Ketentuan Layanan – FIGXO",
+      description:
+        "Baca Ketentuan Layanan FIGXO mengenai aturan penggunaan wajar, kuota AI/API, penyimpanan lokal & akses akun opsional, hak kekayaan intelektual, dan hukum Indonesia.",
+      keywords:
+        "ketentuan layanan FIGXO, terms of service, syarat penggunaan, aturan kuota AI",
+      breadcrumbName: "Ketentuan Layanan",
+    },
+  },
+  {
     id: "disclaimer",
     path: "/disclaimer",
     schemaType: "TechArticle",
@@ -633,22 +662,22 @@ export const PAGE_SEO_LIST: PageSeoEntry[] = [
     priority: "0.5",
     featureList: [
       "AI & Calculator Estimate Limitations",
-      "Third-Party Trademark Notice & Governing Law",
+      "Third-Party Trademark Notice",
     ],
     en: {
-      title: "Disclaimer & Terms – FIGXO",
+      title: "Disclaimer – FIGXO",
       description:
-        "Important disclaimers covering AI-assisted audits, AdSense RPM estimates, external data checks, third-party trademarks, and governing law in Indonesia.",
+        "Important disclaimers covering AI-assisted audits, AdSense RPM estimates, external data checks, and third-party trademarks on FIGXO.",
       keywords:
-        "FIGXO disclaimer, terms of use, SEO tool limitations, Indonesia governing law",
+        "FIGXO disclaimer, SEO tool limitations, AdSense estimate disclaimer",
       breadcrumbName: "Disclaimer",
     },
     idLang: {
-      title: "Disclaimer & Ketentuan – FIGXO",
+      title: "Disclaimer – FIGXO",
       description:
-        "Penafian resmi terkait hasil analisis AI, simulasi RPM AdSense, pengecekan data eksternal, merek dagang pihak ketiga, dan hukum yang berlaku di Indonesia.",
+        "Penafian resmi terkait hasil analisis AI, simulasi RPM AdSense, pengecekan data eksternal, dan merek dagang pihak ketiga di FIGXO.",
       keywords:
-        "disclaimer FIGXO, ketentuan penggunaan, batas estimasi AI, hukum Indonesia",
+        "disclaimer FIGXO, batas estimasi AI, penafian simulasi AdSense",
       breadcrumbName: "Disclaimer",
     },
   },

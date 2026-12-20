@@ -724,6 +724,201 @@ export const PrivacyPolicyPage: React.FC<TrustNavProps> = ({
   );
 };
 
+export const TermsPage: React.FC<TrustNavProps> = ({ onNavigateModule }) => {
+  const { isEn, tr } = useUiLanguage();
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-5">
+      <section className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-2">
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <Scale className="w-3.5 h-3.5" />
+          {tr("Syarat & Ketentuan", "Legal Terms")}
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          {tr("Ketentuan Layanan (Terms of Service)", "Terms of Service")}
+        </h1>
+        <p className="text-xs text-slate-500">
+          {tr(
+            `Terakhir diperbarui: ${LAST_UPDATED_ID} • Yurisdiksi: Republik Indonesia`,
+            `Last updated: ${LAST_UPDATED_EN} • Jurisdiction: Republic of Indonesia`
+          )}
+        </p>
+      </section>
+
+      <article className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-5 text-sm text-slate-700 leading-relaxed">
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("1. Penerimaan Ketentuan", "1. Acceptance of Terms")}
+          </h2>
+          <p>
+            {tr(
+              "Dengan mengakses atau menggunakan FIGXO (figxo.com), termasuk seluruh kalkulator, alat riset berbasis AI, audit domain, dan dokumentasi, Anda menyetujui untuk terikat oleh Ketentuan Layanan ini serta Kebijakan Privasi dan Disclaimer kami. Jika Anda tidak menyetujui sebagian atau seluruh ketentuan, mohon hentikan penggunaan situs.",
+              "By accessing or using FIGXO (figxo.com), including all calculators, AI-assisted research tools, domain audits, and documentation, you agree to be bound by these Terms of Service alongside our Privacy Policy and Disclaimer. If you do not agree, please discontinue use of the site."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("2. Penggunaan yang Wajar & Larangan", "2. Acceptable Use & Restrictions")}
+          </h2>
+          <p>
+            {tr(
+              "Anda diperbolehkan menggunakan FIGXO untuk riset SEO, perencanaan konten, evaluasi portofolio domain, dan kebutuhan edukasi atau bisnis yang sah. Anda setuju untuk TIDAK:",
+              "You may use FIGXO for legitimate SEO research, content planning, domain portfolio evaluation, and educational or business workflows. You agree NOT to:"
+            )}
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              {tr(
+                "Menjalankan permintaan otomatis berlebihan (bot, scraping massal, flood, atau DDoS) terhadap endpoint /api/*.",
+                "Execute excessive automated requests (bots, bulk scraping, flooding, or DDoS) against any /api/* endpoint."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Mengirim kredensial rahasia, kata sandi, API key pribadi, atau data pribadi sensitif milik orang lain ke dalam formulir input AI.",
+                "Submit confidential credentials, passwords, private API keys, or sensitive third-party personal data into AI input forms."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Menggunakan layanan untuk aktivitas melanggar hukum, spam, penipuan, atau melanggar hak kekayaan intelektual pihak ketiga.",
+                "Use the service for unlawful activity, spam, fraud, or infringing third-party intellectual property rights."
+              )}
+            </li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("3. Kuota AI, API & Ketersediaan Layanan", "3. AI Quotas, APIs & Availability")}
+          </h2>
+          <p>
+            {tr(
+              "Fitur analisis AI dan pengecekan pihak ketiga (seperti Google Trends, RDAP, Wayback CDX, dan DNS-over-HTTPS) bergantung pada batas kuota serta waktu aktif penyedia eksternal. Kami dapat membatasi sementara permintaan (misalnya kode 429/503), mengubah fitur, atau melakukan pemeliharaan sewaktu-waktu tanpa pemberitahuan sebelumnya untuk menjaga keadilan akses.",
+              "AI analysis features and external lookups (such as Google Trends, RDAP, Wayback CDX, and DNS-over-HTTPS) depend on upstream quotas and availability. We may temporarily throttle requests (e.g., HTTP 429/503), modify features, or perform maintenance at any time to preserve fair access."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("4. Data Pengguna, LocalStorage & Akun Opsional", "4. User Data, LocalStorage & Optional Accounts")}
+          </h2>
+          <p>
+            {tr(
+              "Sebagian besar alat FIGXO bekerja langsung di browser Anda menggunakan localStorage tanpa login. Anda bertanggung jawab menyimpan cadangan data lokal Anda sendiri. Untuk fitur opsional Domain AI Vault yang memakai Google Sign-In/Firebase, Anda bertanggung jawab menjaga keamanan akun Google Anda serta memastikan konten yang disimpan legal dan pantas.",
+              "Most FIGXO tools run directly in your browser using localStorage without sign-in. You are responsible for backing up your local browser data. For the optional Domain AI Vault powered by Google Sign-In/Firebase, you are responsible for safeguarding your Google account and ensuring archived content complies with applicable laws."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("5. Hak Kekayaan Intelektual", "5. Intellectual Property")}
+          </h2>
+          <p>
+            {tr(
+              "Antarmuka, merek FIGXO, desain, teks panduan, dan struktur kode situs dimiliki oleh pengelola FIGXO kecuali dinyatakan lain. Anda tetap memegang hak atas data asli yang Anda masukkan serta bebas menggunakan hasil ringkasan, brief, atau kode widget yang dihasilkan untuk situs Anda sendiri.",
+              "The FIGXO interface, brand, design, documentation copy, and site code are owned by FIGXO unless stated otherwise. You retain ownership of your original inputs and are free to use generated briefs, analyses, or widget code on your own websites."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("6. Batasan Jaminan & Tanggung Jawab", "6. Warranties & Limitation of Liability")}
+          </h2>
+          <p>
+            {tr(
+              "FIGXO disediakan sebagaimana adanya (\"as is\") dan sebagaimana tersedia (\"as available\") tanpa jaminan tersurat maupun tersirat atas akurasi mutlak, hasil peringkat SEO, persetujuan AdSense, atau besaran pendapatan. Sejauh diizinkan hukum, pengelola FIGXO tidak bertanggung jawab atas kerugian langsung maupun tidak langsung yang timbul dari penggunaan atau ketidakmampuan menggunakan situs ini.",
+              "FIGXO is provided \"as is\" and \"as available\" without warranties of any kind regarding absolute accuracy, search rankings, AdSense approval, or revenue outcomes. To the fullest extent permitted by law, FIGXO shall not be liable for direct or indirect damages arising from your use of or inability to use this site."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("7. Perubahan Ketentuan", "7. Changes to Terms")}
+          </h2>
+          <p>
+            {tr(
+              "Kami dapat memperbarui Ketentuan Layanan ini sewaktu-waktu seiring berkembangnya fitur. Tanggal pembaruan terakhir akan selalu dicantumkan di bagian atas halaman ini.",
+              "We may update these Terms of Service from time to time as features evolve. The latest revision date will always appear at the top of this page."
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("8. Hukum yang Berlaku & Kontak", "8. Governing Law & Contact")}
+          </h2>
+          <p>
+            {isEn ? (
+              <>
+                These Terms are governed by the laws of the{" "}
+                <strong>Republic of Indonesia</strong>. Please also review our{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("privacy")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Privacy Policy
+                </button>{" "}
+                and{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("disclaimer")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Disclaimer
+                </button>
+                . Questions may be sent to{" "}
+                <a
+                  href={`mailto:${PUBLIC_EMAIL}`}
+                  className="font-semibold text-slate-900 hover:underline"
+                >
+                  {PUBLIC_EMAIL}
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                Ketentuan ini tunduk pada hukum yang berlaku di{" "}
+                <strong>Republik Indonesia</strong>. Silakan baca juga{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("privacy")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Kebijakan Privasi
+                </button>{" "}
+                dan{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("disclaimer")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Disclaimer
+                </button>{" "}
+                kami. Pertanyaan dapat dikirim ke{" "}
+                <a
+                  href={`mailto:${PUBLIC_EMAIL}`}
+                  className="font-semibold text-slate-900 hover:underline"
+                >
+                  {PUBLIC_EMAIL}
+                </a>
+                .
+              </>
+            )}
+          </p>
+        </section>
+      </article>
+    </div>
+  );
+};
+
 export const DisclaimerPage: React.FC<TrustNavProps> = ({
   onNavigateModule,
 }) => {
@@ -734,10 +929,10 @@ export const DisclaimerPage: React.FC<TrustNavProps> = ({
       <section className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs space-y-2">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <Scale className="w-3.5 h-3.5" />
-          {tr("Penafian & Ketentuan Penggunaan", "Disclaimer & Terms")}
+          {tr("Penafian Layanan", "Service Disclaimer")}
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-          {tr("Disclaimer & Ketentuan Layanan", "Disclaimer & Terms of Use")}
+          {tr("Disclaimer", "Disclaimer")}
         </h1>
         <p className="text-xs text-slate-500">
           {tr(
@@ -786,26 +981,28 @@ export const DisclaimerPage: React.FC<TrustNavProps> = ({
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            {tr("4. Penggunaan yang Wajar", "4. Acceptable Use")}
-          </h2>
-          <p>
-            {tr(
-              "Pengguna setuju untuk tidak menyalahgunakan endpoint audit, melakukan permintaan otomatis berlebihan (scraping/DDoS), atau memasukkan data sensitif/rahasia ke dalam input alat AI.",
-              "Users agree not to abuse audit endpoints, execute excessive automated requests (scraping/DDoS), or submit confidential/sensitive credentials into AI input fields."
-            )}
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900">
-            {tr("5. Hukum yang Berlaku & Kontak", "5. Governing Law & Contact")}
+            {tr("4. Dokumen Hukum Terkait & Kontak", "4. Related Legal Pages & Contact")}
           </h2>
           <p>
             {isEn ? (
               <>
-                These terms and disclaimers are governed by the laws of the{" "}
-                <strong>Republic of Indonesia</strong>. For legal or general
-                inquiries, contact{" "}
+                For rules governing use of FIGXO, please read our dedicated{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("terms")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Terms of Service
+                </button>{" "}
+                and{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("privacy")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+                . For inquiries, contact{" "}
                 <a
                   href={`mailto:${PUBLIC_EMAIL}`}
                   className="font-semibold text-slate-900 hover:underline"
@@ -824,9 +1021,23 @@ export const DisclaimerPage: React.FC<TrustNavProps> = ({
               </>
             ) : (
               <>
-                Ketentuan dan penafian ini tunduk pada hukum yang berlaku di{" "}
-                <strong>Republik Indonesia</strong>. Untuk pertanyaan hukum atau
-                umum, hubungi{" "}
+                Untuk aturan penggunaan layanan FIGXO, silakan baca halaman{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("terms")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Ketentuan Layanan (Terms of Service)
+                </button>{" "}
+                dan{" "}
+                <button
+                  type="button"
+                  onClick={() => onNavigateModule("privacy")}
+                  className="font-semibold text-slate-900 hover:underline cursor-pointer"
+                >
+                  Kebijakan Privasi
+                </button>
+                . Untuk pertanyaan, hubungi{" "}
                 <a
                   href={`mailto:${PUBLIC_EMAIL}`}
                   className="font-semibold text-slate-900 hover:underline"

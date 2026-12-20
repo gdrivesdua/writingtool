@@ -1280,6 +1280,38 @@ export const TOOL_THEORY_BY_ID: Record<SeoModuleId, ToolTheoryEntry> = {
       nextTools: [{ id: "disclaimer", reason: "Tinjau batasan tanggung jawab dan hukum yang berlaku." }],
     },
   },
+  terms: {
+    id: "terms",
+    lenses: ["Compliance", "Governance"],
+    en: {
+      headline: "Terms of Service",
+      foundation: "Clear Terms of Service define acceptable use, fair API usage, intellectual property boundaries, and liability limits for everyone using the platform.",
+      misconceptionMyth: "\"Free web tools don't need dedicated Terms of Service.\"",
+      misconceptionReality: "Advertisers, API providers, and users expect separate, easy-to-find Terms governing fair usage and service availability.",
+      whatItDoes: "Outlines rules for using FIGXO's calculators, AI endpoints, and optional cloud vault features.",
+      goal: "Maintain fair, lawful, and transparent access for all visitors.",
+      limitations: ["FIGXO reserves the right to rate-limit abusive traffic and update these terms as the platform evolves."],
+      homework: ["Pair these Terms with the Privacy Policy and Disclaimer for full legal context."],
+      nextTools: [
+        { id: "privacy", reason: "Review cookie and data handling disclosures." },
+        { id: "disclaimer", reason: "Check estimate limitations and third-party trademark notices." },
+      ],
+    },
+    idLang: {
+      headline: "Ketentuan Layanan (Terms of Service)",
+      foundation: "Ketentuan Layanan yang jelas menetapkan aturan penggunaan wajar, batas kuota API, hak kekayaan intelektual, dan batasan tanggung jawab bagi seluruh pengguna.",
+      misconceptionMyth: "\"Situs alat gratis tidak memerlukan halaman Terms of Service terpisah.\"",
+      misconceptionReality: "Mitra iklan, penyedia API, dan pengguna mengharapkan halaman Ketentuan Layanan yang terpisah dan mudah ditemukan.",
+      whatItDoes: "Merinci aturan penggunaan kalkulator, endpoint AI, dan fitur cloud opsional di FIGXO.",
+      goal: "Menjaga akses layanan tetap adil, aman, dan transparan bagi semua pengunjung.",
+      limitations: ["FIGXO berhak membatasi trafik tidak wajar dan memperbarui ketentuan seiring perkembangan layanan."],
+      homework: ["Baca bersama Kebijakan Privasi dan Disclaimer untuk konteks hukum lengkap."],
+      nextTools: [
+        { id: "privacy", reason: "Tinjau pengelolaan cookie dan data Anda." },
+        { id: "disclaimer", reason: "Cek batasan estimasi dan pemberitahuan merek dagang." },
+      ],
+    },
+  },
   disclaimer: {
     id: "disclaimer",
     lenses: ["Compliance", "Governance"],
@@ -1292,7 +1324,10 @@ export const TOOL_THEORY_BY_ID: Record<SeoModuleId, ToolTheoryEntry> = {
       goal: "Align user expectations honestly across every tool in FIGXO.",
       limitations: ["FIGXO is independent and not endorsed by Google LLC."],
       homework: ["Cross-check major business or renewal decisions against official GSC/AdSense/registrar records."],
-      nextTools: [{ id: "privacy", reason: "Inspect how cookies and data are handled." }],
+      nextTools: [
+        { id: "terms", reason: "Read the standalone Terms of Service." },
+        { id: "privacy", reason: "Inspect how cookies and data are handled." },
+      ],
     },
     idLang: {
       headline: "Batas Layanan & Penafian Hukum",
@@ -1303,7 +1338,10 @@ export const TOOL_THEORY_BY_ID: Record<SeoModuleId, ToolTheoryEntry> = {
       goal: "Menyelaraskan ekspektasi pengguna secara jujur di seluruh alat FIGXO.",
       limitations: ["FIGXO bersifat independen dan tidak berafiliasi langsung dengan Google LLC."],
       homework: ["Verifikasi keputusan bisnis atau perpanjangan domain dengan data resmi GSC/AdSense/registrar."],
-      nextTools: [{ id: "privacy", reason: "Lihat bagaimana cookie dan data Anda dikelola." }],
+      nextTools: [
+        { id: "terms", reason: "Baca halaman Ketentuan Layanan terpisah." },
+        { id: "privacy", reason: "Lihat bagaimana cookie dan data Anda dikelola." },
+      ],
     },
   },
 };

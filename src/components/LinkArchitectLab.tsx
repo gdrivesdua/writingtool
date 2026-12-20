@@ -15,6 +15,7 @@ import type {
   NetworkLinkingStrategyResult,
 } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface LinkArchitectLabProps {
@@ -254,8 +255,8 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
   };
 
   // Tab 1 Handler
-  const handleRunInternalArchitect = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRunInternalArchitect = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const extraParsed = extraArticlesText
       .split("\n")
       .map((line) => line.trim())
@@ -328,8 +329,8 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
   };
 
   // Tab 3 Handler
-  const handleRunNetworkStrategy = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRunNetworkStrategy = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoadingNetwork(true);
     setNetworkError(null);
     try {
@@ -851,10 +852,12 @@ TUGAS ANDA:
             </div>
 
             {internalError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{internalError}</span>
-              </div>
+              <AiErrorNotice
+                message={internalError}
+                onRetry={() => handleRunInternalArchitect()}
+                isRetrying={loadingInternal}
+                onDismiss={() => setInternalError(null)}
+              />
             )}
 
             <button
@@ -1437,10 +1440,12 @@ TUGAS ANDA:
             </div>
 
             {networkError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{networkError}</span>
-              </div>
+              <AiErrorNotice
+                message={networkError}
+                onRetry={() => handleRunNetworkStrategy()}
+                isRetrying={loadingNetwork}
+                onDismiss={() => setNetworkError(null)}
+              />
             )}
           </form>
 

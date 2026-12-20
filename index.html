@@ -9,11 +9,35 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="author" content="FIGXO" />
     <meta name="theme-color" content="#0f1a0d" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FNVWHWTMN5"></script>
+    <!-- Google Consent Mode v2 (EEA/UK/Swiss GDPR compliant defaults) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500
+      });
+      try {
+        var rawConsent = localStorage.getItem('figxo_cookie_consent_v1');
+        if (rawConsent) {
+          var parsedConsent = JSON.parse(rawConsent);
+          if (typeof parsedConsent.analytics === 'boolean' && typeof parsedConsent.ads === 'boolean') {
+            gtag('consent', 'update', {
+              analytics_storage: parsedConsent.analytics ? 'granted' : 'denied',
+              ad_storage: parsedConsent.ads ? 'granted' : 'denied',
+              ad_user_data: parsedConsent.ads ? 'granted' : 'denied',
+              ad_personalization: parsedConsent.ads ? 'granted' : 'denied'
+            });
+          }
+        }
+      } catch (e) {}
+    </script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FNVWHWTMN5"></script>
+    <script>
       gtag('js', new Date());
       gtag('config', 'G-FNVWHWTMN5');
     </script>
@@ -146,7 +170,8 @@
             <li><a href="/about">About Us</a></li>
             <li><a href="/contact">Contact</a></li>
             <li><a href="/privacy-policy">Privacy Policy</a></li>
-            <li><a href="/disclaimer">Disclaimer &amp; Terms</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/disclaimer">Disclaimer</a></li>
           </ul>
         </nav>
       </main>

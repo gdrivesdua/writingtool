@@ -200,10 +200,22 @@ export function handleGeminiError(err: unknown): Response {
   console.error("Gemini API error:", err);
 
   if (message === "BODY_TOO_LARGE") {
-    return jsonResponse({ error: "Ukuran payload terlalu besar (maks 2MB)." }, 413);
+    return jsonResponse(
+      {
+        error: "Ukuran payload terlalu besar (maks 2MB).",
+        code: "PAYLOAD_TOO_LARGE",
+      },
+      413
+    );
   }
   if (err instanceof SyntaxError) {
-    return jsonResponse({ error: "Format JSON request tidak valid." }, 400);
+    return jsonResponse(
+      {
+        error: "Format JSON request tidak valid.",
+        code: "INVALID_JSON",
+      },
+      400
+    );
   }
   if (
     message.includes("API_KEY_INVALID") ||
@@ -214,17 +226,27 @@ export function handleGeminiError(err: unknown): Response {
       {
         error:
           "Kunci API Gemini belum aktif atau tidak valid. Periksa Secret GEMINI_API_KEY di Cloudflare Pages -> Settings -> Variables and Secrets.",
+        code: "API_KEY_INVALID",
       },
       403
     );
   }
   if (message.includes("RESOURCE_EXHAUSTED") || message.includes("429")) {
-    return jsonResponse(
-      {
+    return new Response(
+      JSON.stringify({
         error:
-          "Kuota API Gemini sedang penuh (429). Tunggu beberapa saat atau gunakan kunci API berbayar di Cloudflare Pages Secrets.",
-      },
-      429
+          "Kuota AI harian/menitan sedang penuh (429). Tunggu sekitar 30–60 detik lalu tekan Retry, atau gunakan tombol 'Salin Prompt' ke ChatGPT/Claude sementara waktu.",
+        code: "QUOTA_EXCEEDED",
+        retryAfterSeconds: 30,
+      }),
+      {
+        status: 429,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Retry-After": "30",
+        },
+      }
     );
   }
   if (
@@ -233,13 +255,22 @@ export function handleGeminiError(err: unknown): Response {
     message.includes("UNAVAILABLE") ||
     message.includes("overloaded")
   ) {
-    return jsonResponse(
-      {
+    return new Response(
+      JSON.stringify({
         error:
-          "Server Gemini sedang mengalami lonjakan antrean (503). Sistem sudah mencoba alternatif model, tetapi Anda juga dapat menggunakan tombol 'Salin Prompt ke ChatGPT/Claude' atau coba kembali dalam beberapa detik.",
-      },
-      503
+          "Server AI sedang padat (503). Sistem sudah mencoba model cadangan—coba tekan Retry beberapa detik lagi atau gunakan tombol 'Salin Prompt'.",
+        code: "SERVER_BUSY",
+        retryAfterSeconds: 10,
+      }),
+      {
+        status: 503,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Retry-After": "10",
+        },
+      }
     );
   }
-  return jsonResponse({ error: message }, 500);
+  return jsonResponse({ error: message, code: "INTERNAL_ERROR" }, 500);
 }

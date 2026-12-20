@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { TrendRadarResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface TrendRadarLabProps {
@@ -41,8 +42,8 @@ export const TrendRadarLab: React.FC<TrendRadarLabProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TrendRadarResult | null>(null);
 
-  const handleScan = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleScan = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoading(true);
     setError(null);
     try {
@@ -227,10 +228,12 @@ TUGAS ANDA:
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
+          <AiErrorNotice
+            message={error}
+            onRetry={() => handleScan()}
+            isRetrying={loading}
+            onDismiss={() => setError(null)}
+          />
         )}
       </form>
 

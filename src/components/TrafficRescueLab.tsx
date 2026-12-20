@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { ArticleAuditResult, BlogArticle } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import {
   displayInputToIdr,
@@ -94,8 +95,8 @@ export const TrafficRescueLab: React.FC<TrafficRescueLabProps> = ({
     onSelectArticle(found);
   };
 
-  const handleRunAudit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRunAudit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!title.trim() && !url.trim()) {
       setError(
         tr(
@@ -372,10 +373,12 @@ TUGAS ANDA:
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <AiErrorNotice
+              message={error}
+              onRetry={() => handleRunAudit()}
+              isRetrying={loading}
+              onDismiss={() => setError(null)}
+            />
           )}
 
           <button

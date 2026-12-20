@@ -48,6 +48,7 @@ import {
 } from "../utils/aiVaultFirestore";
 import { AllowedEmailsModal } from "./AllowedEmailsModal";
 import { ToolTheorySection } from "./ToolTheorySection";
+import { AiErrorNotice } from "./AiErrorNotice";
 import type { DomainStockItem } from "../data/domainStock";
 import type {
   AiProviderKey,
@@ -1888,8 +1889,8 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
     });
   };
 
-  const handleSendConsultation = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendConsultation = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const question = consultInput.trim();
     if (!question || isConsulting) return;
 
@@ -3177,24 +3178,18 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
             )}
 
             {synthesisError && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-800 space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>
-                    {tr(
-                      "Server Gemini sedang sibuk / antrean tinggi (503):",
-                      "Gemini server is experiencing high demand (503):"
-                    )}
-                  </span>
-                </div>
-                <p className="text-slate-700 pl-5.5 leading-relaxed">
-                  {synthesisError}
-                </p>
-                <div className="pl-5.5 pt-1 flex flex-wrap items-center gap-2">
+              <div className="space-y-2">
+                <AiErrorNotice
+                  message={synthesisError}
+                  onRetry={() => void handleSynthesizeWithGemini()}
+                  isRetrying={isSynthesizing}
+                  onDismiss={() => setSynthesisError(null)}
+                />
+                <div className="flex flex-wrap items-center gap-2 pl-1">
                   <button
                     type="button"
                     onClick={handleCopySynthesisPrompt}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 rounded shadow-xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 rounded shadow-xs cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>
@@ -3207,7 +3202,7 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
                   <button
                     type="button"
                     onClick={handleRunLocalSynthesis}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 rounded cursor-pointer"
                   >
                     <Zap className="w-3 h-3 text-emerald-700" />
                     <span>
@@ -3223,7 +3218,7 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
                       setSynthesisModel("gemini-helium");
                       setTimeout(() => void handleSynthesizeWithGemini(), 50);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded cursor-pointer"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>
@@ -3523,10 +3518,13 @@ export const DomainAiVaultPage: React.FC<DomainAiVaultPageProps> = ({
             )}
 
             {consultError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{consultError}</span>
-              </div>
+              <AiErrorNotice
+                message={consultError}
+                onRetry={() => void handleSendConsultation()}
+                isRetrying={isConsulting}
+                onDismiss={() => setConsultError(null)}
+                compact
+              />
             )}
 
             <form onSubmit={handleSendConsultation} className="flex flex-col sm:flex-row gap-2">

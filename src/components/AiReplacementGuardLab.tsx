@@ -11,6 +11,7 @@ import {
 import type { AiReplacementWarningResult } from "../types/blogger";
 import { detectAiSummaryRiskHeuristic } from "../utils/aiRiskHeuristic";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface AiReplacementGuardLabProps {
@@ -134,8 +135,8 @@ export const AiReplacementGuardLab: React.FC<AiReplacementGuardLabProps> = ({
     );
   };
 
-  const handleCheckWarning = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCheckWarning = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!title.trim() && !targetKeyword.trim()) {
       setError(
         tr(
@@ -483,10 +484,12 @@ TUGAS ANDA:
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <AiErrorNotice
+              message={error}
+              onRetry={() => handleCheckWarning()}
+              isRetrying={loading}
+              onDismiss={() => setError(null)}
+            />
           )}
 
           <button

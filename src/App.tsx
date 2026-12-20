@@ -90,7 +90,12 @@ import {
   ContactPage,
   DisclaimerPage,
   PrivacyPolicyPage,
+  TermsPage,
 } from "./components/TrustPages";
+import {
+  CookieConsentBanner,
+  openCookieSettings,
+} from "./components/CookieConsentBanner";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
 import {
@@ -127,6 +132,7 @@ type ActiveModule =
   | "about"
   | "contact"
   | "privacy"
+  | "terms"
   | "disclaimer";
 
 const STORAGE_ARTICLES_KEY = "penarevenue_articles_v1";
@@ -1541,11 +1547,17 @@ export default function App() {
       breadcrumb: "FIGXO / Privasi & Cookie",
       breadcrumbEn: "FIGXO / Privacy & Cookies",
     },
+    terms: {
+      label: "Ketentuan Layanan",
+      labelEn: "Terms of Service",
+      breadcrumb: "FIGXO / Syarat Penggunaan",
+      breadcrumbEn: "FIGXO / Terms of Service",
+    },
     disclaimer: {
       label: "Disclaimer",
       labelEn: "Disclaimer",
-      breadcrumb: "FIGXO / Syarat & Batasan",
-      breadcrumbEn: "FIGXO / Terms & Limitations",
+      breadcrumb: "FIGXO / Batasan & Penafian",
+      breadcrumbEn: "FIGXO / Limitations & Notice",
     },
   };
 
@@ -2838,6 +2850,10 @@ export default function App() {
             <PrivacyPolicyPage onNavigateModule={navigateToModule} />
           )}
 
+          {activeModule === "terms" && (
+            <TermsPage onNavigateModule={navigateToModule} />
+          )}
+
           {activeModule === "disclaimer" && (
             <DisclaimerPage onNavigateModule={navigateToModule} />
           )}
@@ -2875,12 +2891,28 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => navigateToModule("terms")}
+                className={`cursor-pointer transition-colors hover:text-slate-900 ${
+                  activeModule === "terms" ? "font-semibold text-slate-900 underline" : ""
+                }`}
+              >
+                {tr("Ketentuan Layanan", "Terms")}
+              </button>
+              <button
+                type="button"
                 onClick={() => navigateToModule("disclaimer")}
                 className={`cursor-pointer transition-colors hover:text-slate-900 ${
                   activeModule === "disclaimer" ? "font-semibold text-slate-900 underline" : ""
                 }`}
               >
                 Disclaimer
+              </button>
+              <button
+                type="button"
+                onClick={() => openCookieSettings()}
+                className="cursor-pointer transition-colors hover:text-slate-900"
+              >
+                {tr("Pengaturan Cookie", "Cookie Settings")}
               </button>
               <button
                 type="button"
@@ -2915,6 +2947,7 @@ export default function App() {
         </footer>
       </div>
     </div>
+    <CookieConsentBanner onNavigateModule={navigateToModule} />
     </ToolNavigationContext.Provider>
     </UiLanguageContext.Provider>
   );

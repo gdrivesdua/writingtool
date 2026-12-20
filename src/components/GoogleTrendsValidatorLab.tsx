@@ -18,6 +18,7 @@ import type {
   TrendIdeaRecommendation,
 } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 interface GoogleTrendsValidatorLabProps {
@@ -196,8 +197,8 @@ export const GoogleTrendsValidatorLab: React.FC<
     }
   };
 
-  const handleValidateIdeas = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleValidateIdeas = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const lines = ideasInput
       .split("\n")
       .map((l) => l.trim())
@@ -263,8 +264,8 @@ export const GoogleTrendsValidatorLab: React.FC<
     setTimeout(() => setCopiedQuery(null), 1500);
   };
 
-  const handleRunBalance = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRunBalance = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!spikeTopic.trim() || !evergreenTopic.trim()) {
       setBalanceError(
         tr(
@@ -537,10 +538,12 @@ TUGAS ANDA:
             </div>
 
             {balanceError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{balanceError}</span>
-              </div>
+              <AiErrorNotice
+                message={balanceError}
+                onRetry={() => handleRunBalance()}
+                isRetrying={loadingBalance}
+                onDismiss={() => setBalanceError(null)}
+              />
             )}
           </form>
 
@@ -891,9 +894,13 @@ TUGAS ANDA:
             </div>
 
             {recommendError && (
-              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{recommendError}</span>
+              <div className="mt-4">
+                <AiErrorNotice
+                  message={recommendError}
+                  onRetry={() => handleRecommendFromTrends()}
+                  isRetrying={loadingRecommend}
+                  onDismiss={() => setRecommendError(null)}
+                />
               </div>
             )}
           </section>
@@ -1035,10 +1042,12 @@ TUGAS ANDA:
                 </div>
 
                 {validateError && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{validateError}</span>
-                  </div>
+                  <AiErrorNotice
+                    message={validateError}
+                    onRetry={() => handleValidateIdeas()}
+                    isRetrying={loadingValidate}
+                    onDismiss={() => setValidateError(null)}
+                  />
                 )}
 
                 <button
@@ -1241,8 +1250,14 @@ TUGAS ANDA:
               </div>
 
               {feedError && (
-                <div className="m-5 p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700">
-                  {feedError}
+                <div className="m-5">
+                  <AiErrorNotice
+                    message={feedError}
+                    onRetry={() => loadLiveTrends(geo)}
+                    isRetrying={loadingFeed}
+                    onDismiss={() => setFeedError(null)}
+                    compact
+                  />
                 </div>
               )}
 

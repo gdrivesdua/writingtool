@@ -36,6 +36,7 @@ import {
   sanitizeDomainInput,
 } from "../utils/domainBlueprintPrompt";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 const STORAGE_BLUEPRINTS_KEY = "writing_tool_domain_blueprints_v1";
@@ -227,8 +228,8 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
     }
   };
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAnalyze = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     const clean = sanitizeDomainInput(domainInput);
     if (!clean || !clean.includes(".")) {
       setErrorMsg(
@@ -547,10 +548,12 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
         )}
 
         {errorMsg && (
-          <div className="flex items-start gap-2.5 p-3.5 rounded-md border border-rose-200 bg-rose-50 text-rose-800 text-xs leading-relaxed">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{errorMsg}</span>
-          </div>
+          <AiErrorNotice
+            message={errorMsg}
+            onRetry={() => handleAnalyze()}
+            isRetrying={loading}
+            onDismiss={() => setErrorMsg(null)}
+          />
         )}
       </section>
 

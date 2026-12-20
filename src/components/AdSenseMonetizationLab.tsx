@@ -18,6 +18,7 @@ import type {
 } from "../types/blogger";
 import { SYSTEM_INTEGRATOR_CHECKLIST } from "../data/presets";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
+import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { formatMoney } from "../utils/currency";
 
@@ -197,8 +198,8 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
     if (initialWidgetNiche) setWidgetNiche(initialWidgetNiche);
   }, [initialWidgetIdea, initialWidgetNiche]);
 
-  const handleRunAdsenseAudit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRunAdsenseAudit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setLoadingAudit(true);
     setAuditError(null);
     try {
@@ -238,8 +239,8 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
     }
   };
 
-  const handleGenerateWidget = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleGenerateWidget = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!widgetIdea.trim()) {
       setWidgetError(
         tr(
@@ -545,10 +546,12 @@ TUGAS ANDA:
             </div>
 
             {auditError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{auditError}</span>
-              </div>
+              <AiErrorNotice
+                message={auditError}
+                onRetry={() => handleRunAdsenseAudit()}
+                isRetrying={loadingAudit}
+                onDismiss={() => setAuditError(null)}
+              />
             )}
           </form>
 
@@ -831,10 +834,12 @@ TUGAS ANDA:
             </div>
 
             {widgetError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-xs text-red-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{widgetError}</span>
-              </div>
+              <AiErrorNotice
+                message={widgetError}
+                onRetry={() => handleGenerateWidget()}
+                isRetrying={loadingWidget}
+                onDismiss={() => setWidgetError(null)}
+              />
             )}
 
             <button
