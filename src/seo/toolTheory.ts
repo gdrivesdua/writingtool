@@ -1136,4 +1136,70 @@ export const TOOL_THEORY_BY_ID: Record<SeoModuleId, ToolTheoryEntry> = {
       ],
     },
   },
+  howto: {
+    id: "howto",
+    lenses: ["Workflow", "Governance", "SEO"],
+    en: {
+      headline: "How To Use FIGXO Safely & Set Realistic Expectations",
+      foundation:
+        "Every tool in FIGXO has a deliberate boundary: local calculators run instantaneously in your browser, live probes query RDAP/DNS-over-HTTPS/RSS endpoints, and strategic labs call Gemini with web search grounding. Knowing which tool answers what—and where external limits begin—keeps your workflow fast and prevents blind reliance on estimates.",
+      misconceptionMyth:
+        "\"One AI audit or SEO tool can replace Search Console, live revenue dashboards, and first-hand editorial judgment.\"",
+      misconceptionReality:
+        "FIGXO accelerates diagnosis, structuring, and prioritization, while real business truth still comes from verified GSC/GA4/AdSense numbers, domain registrars, and your original field proof.",
+      whatItDoes:
+        "Compiles step-by-step usage guides, real case examples, transparent can-do vs cannot-do checklists, and direct deep-links to all 16 pages and their sub-tabs.",
+      goal:
+        "Help publishers pick the right feature in seconds, run it properly the first time, and understand exact runtime limitations before acting.",
+      limitations: [
+        "All guides reflect the current FIGXO feature set; external services (Google Trends, RDAP, WAF-protected sites) may throttle or block requests independently.",
+        "Only Domain AI Vault syncs across devices via Google login + Firestore; the other 15 modules store user state in browser localStorage.",
+      ],
+      homework: [
+        "Bookmark one of the 3 quick workflows above that matches your weekly publishing routine.",
+        "Export CSV backups from Content Advisors and Domain Stock before clearing browser data.",
+      ],
+      nextTools: [
+        {
+          id: "quiz",
+          reason: "Still unsure where to start? Take the 3-question Tool Picker Quiz.",
+        },
+        {
+          id: "docs",
+          reason: "Review architecture details, storage boundaries, and deployment steps.",
+        },
+      ],
+    },
+    idLang: {
+      headline: "Cara Pakai FIGXO Secara Aman & Ekspektasi yang Realistis",
+      foundation:
+        "Setiap modul di FIGXO memiliki batas peran yang jelas: kalkulator lokal berjalan instan di browser, audit teknis menarik data live RDAP/Cloudflare DoH/RSS, dan lab strategis memakai Gemini dengan riset web grounding. Memahami apa yang bisa dan tidak bisa dilakukan tiap fitur membuat alur kerja cepat dan akurat.",
+      misconceptionMyth:
+        "\"Satu audit AI atau tool SEO bisa menggantikan Google Search Console, dashboard AdSense asli, dan riset lapangan manusia.\"",
+      misconceptionReality:
+        "FIGXO mempercepat diagnosis, penstrukturan, dan penentuan prioritas, tetapi kebenaran bisnis tetap berasal dari data asli GSC/GA4/AdSense, registrar domain, serta bukti lapangan orisinal Anda.",
+      whatItDoes:
+        "Merangkum panduan langkah demi langkah, contoh kasus nyata, daftar transparan bisa vs tidak bisa, serta link langsung ke semua 16 halaman beserta sub-tab-nya.",
+      goal:
+        "Membantu Anda memilih fitur yang tepat dalam hitungan detik, menggunakannya dengan benar, dan memahami batas teknisnya sebelum mengambil keputusan.",
+      limitations: [
+        "Panduan mencerminkan fitur FIGXO saat ini; layanan eksternal (Google Trends, RDAP, atau server ber-WAF) dapat membatasi akses sewaktu-waktu.",
+        "Hanya Domain AI Vault yang tersinkron lintas perangkat lewat login Google + Firestore; 15 halaman lain menyimpan data di localStorage browser.",
+      ],
+      homework: [
+        "Ikuti salah satu dari 3 alur kerja cepat di atas sesuai rutinitas mingguan blog/domain Anda.",
+        "Ekspor cadangan CSV dari Content Advisors dan Stok Domain secara rutin sebelum membersihkan data browser.",
+      ],
+      nextTools: [
+        {
+          id: "quiz",
+          reason: "Masih ragu mulai dari mana? Coba Quiz Pilih Tool 3 pertanyaan.",
+        },
+        {
+          id: "docs",
+          reason: "Tinjau detail arsitektur, batas penyimpanan, dan panduan deploy.",
+        },
+      ],
+    },
+  },
 };

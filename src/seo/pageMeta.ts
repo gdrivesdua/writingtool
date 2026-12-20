@@ -14,6 +14,7 @@ export type SeoModuleId =
   | "daily"
   | "vault"
   | "glossary"
+  | "howto"
   | "docs";
 
 export interface LocalizedPageSeo {
@@ -474,6 +475,36 @@ export const PAGE_SEO_LIST: PageSeoEntry[] = [
       keywords:
         "glosarium SEO, istilah AdSense, beda RPM CPM CPC, definisi E-E-A-T, panduan Core Web Vitals",
       breadcrumbName: "Glosarium",
+    },
+  },
+  {
+    id: "howto",
+    path: "/how-to",
+    schemaType: "TechArticle",
+    applicationCategory: "ReferenceApplication",
+    changefreq: "weekly",
+    priority: "0.9",
+    featureList: [
+      "Step-by-Step Guides for All 16 FIGXO Pages",
+      "Real-World Case Examples per Feature",
+      "Clear Can-Do vs Cannot-Do Boundaries",
+      "Direct Deep-Links to Every Page and Sub-Tab",
+    ],
+    en: {
+      title: "How To Guide – Complete Feature Manual – FIGXO",
+      description:
+        "Learn how to use every FIGXO page and sub-feature with step-by-step instructions, real examples, honest limitations, and direct shortcuts.",
+      keywords:
+        "FIGXO how to guide, feature manual, SEO workflow tutorial, AdSense tool guide, domain audit instructions",
+      breadcrumbName: "How To Guide",
+    },
+    idLang: {
+      title: "Panduan How To – Cara Pakai Semua Fitur – FIGXO",
+      description:
+        "Panduan lengkap cara memakai setiap halaman dan fitur di FIGXO lengkap dengan contoh kasus, batas kemampuan (bisa & tidak bisa), dan link langsung.",
+      keywords:
+        "panduan FIGXO, how to FIGXO, cara pakai fitur SEO, tutorial AdSense, panduan audit domain",
+      breadcrumbName: "Panduan How To",
     },
   },
   {

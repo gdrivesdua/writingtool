@@ -8,6 +8,7 @@ import {
   FileText,
   ShieldAlert,
   BookOpen,
+  BookOpenCheck,
   BookMarked,
   Network,
   Globe,
@@ -82,6 +83,7 @@ import { DomainAiVaultPage } from "./components/DomainAiVaultPage";
 import { UseCaseQuizPage, type QuizNavigationTarget } from "./components/UseCaseQuizPage";
 import { MicroToolOpportunityLab } from "./components/MicroToolOpportunityLab";
 import { GlossaryPage } from "./components/GlossaryPage";
+import { HowToPage } from "./components/HowToPage";
 import { DocumentationPage } from "./components/DocumentationPage";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
@@ -114,6 +116,7 @@ type ActiveModule =
   | "daily"
   | "vault"
   | "glossary"
+  | "howto"
   | "docs";
 
 const STORAGE_ARTICLES_KEY = "penarevenue_articles_v1";
@@ -425,6 +428,41 @@ const NAV_ITEMS: Array<{
     breadcrumb: "Kamus / Istilah AdSense, Konten & Traffic",
     breadcrumbEn: "Glossary / AdSense, Content & Traffic Terms",
     icon: BookMarked,
+  },
+  {
+    id: "howto",
+    label: "Panduan How To",
+    labelEn: "How To Guide",
+    breadcrumb: "Panduan / Cara Pakai, Contoh & Batasan Fitur",
+    breadcrumbEn: "Guide / How To, Examples & Boundaries",
+    icon: BookOpenCheck,
+    subItems: [
+      {
+        id: "all",
+        label: "Semua Halaman (16)",
+        labelEn: "All Pages (16)",
+      },
+      {
+        id: "content",
+        label: "01. Artikel & Micro-Tool",
+        labelEn: "01. Content & Micro-Tools",
+      },
+      {
+        id: "trends",
+        label: "02. Tren & Monetisasi",
+        labelEn: "02. Trends & Monetization",
+      },
+      {
+        id: "domain",
+        label: "03. Domain & AI Vault",
+        labelEn: "03. Domains & AI Vault",
+      },
+      {
+        id: "reference",
+        label: "04. Panduan & Referensi",
+        labelEn: "04. Guides & Reference",
+      },
+    ],
   },
   {
     id: "docs",
@@ -1443,6 +1481,7 @@ export default function App() {
       blueprint: make("blueprint"),
       daily: make("daily"),
       vault: make("vault"),
+      howto: make("howto"),
       docs: make("docs"),
     };
   }, []);
@@ -2688,6 +2727,25 @@ export default function App() {
                 setActiveModule(mod);
                 setMobileMenuOpen(false);
               }}
+            />
+          )}
+
+          {activeModule === "howto" && (
+            <HowToPage
+              onOpenTarget={(mod, subId) => {
+                if (subId) {
+                  handleSelectSubNav(mod, subId);
+                } else {
+                  navigateToModule(mod);
+                }
+                if (typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
+              activeSubNav={
+                subNavRequest?.module === "howto" ? subNavRequest : null
+              }
+              onSubNavChange={subNavCallbacks.howto}
             />
           )}
 
