@@ -9,11 +9,14 @@ interface TurnstileApi {
     options: {
       sitekey: string;
       action?: string;
-      size?: "invisible" | "compact" | "normal" | "flexible";
+      appearance?: "always" | "execute" | "interaction-only";
+      size?: "compact" | "normal" | "flexible";
       execution?: "render" | "execute";
       callback?: (token: string) => void;
-      "error-callback"?: () => void;
+      "error-callback"?: (errorCode?: string) => boolean | void;
       "expired-callback"?: () => void;
+      "timeout-callback"?: () => void;
+      "unsupported-callback"?: () => void;
     }
   ) => string;
   execute: (widgetId: string) => void;
@@ -36,6 +39,24 @@ interface SecurityConfig {
 let configPromise: Promise<SecurityConfig> | null = null;
 let scriptPromise: Promise<void> | null = null;
 
+function formatTurnstileError(errorCode?: string): string {
+  const code = (errorCode || "").trim();
+  const suffix = code ? ` (kode: ${code})` : "";
+  if (code === "110200") {
+    return `Domain saat ini belum diizinkan pada widget Turnstile${suffix}. Pastikan Anda mengakses dari figxo.com atau tambahkan hostname ini di Cloudflare Turnstile.`;
+  }
+  if (code === "110100" || code === "110110" || code === "400020" || code === "400021") {
+    return `Site key atau konfigurasi Turnstile tidak cocok${suffix}.`;
+  }
+  if (code === "200500") {
+    return `Widget verifikasi Turnstile terblokir oleh jaringan atau ad-blocker${suffix}. Nonaktifkan pemblokir untuk situs ini lalu coba lagi.`;
+  }
+  if (code === "110600" || code === "110620") {
+    return `Verifikasi anti-bot (Turnstile) timeout${suffix}. Silakan klik Retry.`;
+  }
+  return `Verifikasi anti-bot (Turnstile) gagal${suffix}.`;
+}
+
 async function fetchSecurityConfig(): Promise<SecurityConfig> {
   if (configPromise) return configPromise;
   const envSiteKey = (
@@ -49,6 +70,7 @@ async function fetchSecurityConfig(): Promise<SecurityConfig> {
         cache: "no-store",
       });
       if (!resp.ok) {
+        configPromise = null;
         return {
           turnstileRequired: false,
           turnstileSiteKey: envSiteKey,
@@ -64,6 +86,7 @@ async function fetchSecurityConfig(): Promise<SecurityConfig> {
         ).trim(),
       };
     } catch {
+      configPromise = null;
       return {
         turnstileRequired: false,
         turnstileSiteKey: envSiteKey,
@@ -88,7 +111,10 @@ function loadTurnstileScript(): Promise<void> {
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener(
         "error",
-        () => reject(new Error("Turnstile script failed to load.")),
+        () => {
+          scriptPromise = null;
+          reject(new Error("Turnstile script failed to load."));
+        },
         { once: true }
       );
       return;
@@ -99,8 +125,10 @@ function loadTurnstileScript(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () =>
+    script.onerror = () => {
+      scriptPromise = null;
       reject(new Error("Turnstile script failed to load."));
+    };
     document.head.appendChild(script);
   });
 
@@ -126,6 +154,7 @@ export async function getTurnstileToken(
     document.body.appendChild(host);
 
     let widgetId = "";
+    let settled = false;
     const cleanup = () => {
       if (widgetId) {
         try {
@@ -137,37 +166,61 @@ export async function getTurnstileToken(
       host.remove();
     };
 
-    const timeout = window.setTimeout(() => {
+    const settleResolve = (token: string) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
       cleanup();
-      reject(new Error("Verifikasi anti-bot (Turnstile) timeout."));
-    }, 20_000);
+      resolve(token);
+    };
 
-    try {
-      widgetId = turnstile.render(host, {
-        sitekey: siteKey,
-        action,
-        size: "invisible",
-        callback: (token) => {
-          window.clearTimeout(timeout);
-          cleanup();
-          resolve(token);
-        },
-        "error-callback": () => {
-          window.clearTimeout(timeout);
-          cleanup();
-          reject(new Error("Verifikasi anti-bot (Turnstile) gagal."));
-        },
-        "expired-callback": () => {
-          window.clearTimeout(timeout);
-          cleanup();
-          reject(new Error("Token anti-bot (Turnstile) kedaluwarsa."));
-        },
-      });
-      turnstile.execute(widgetId);
-    } catch (err) {
+    const settleReject = (err: Error) => {
+      if (settled) return;
+      settled = true;
       window.clearTimeout(timeout);
       cleanup();
       reject(err);
+    };
+
+    const timeout = window.setTimeout(() => {
+      settleReject(new Error("Verifikasi anti-bot (Turnstile) timeout."));
+    }, 20_000);
+
+    try {
+      // Omit invalid `size: "invisible"` and use `execution: "render"` alone
+      // so Cloudflare's Invisible widget runs cleanly without duplicate execute calls.
+      widgetId = turnstile.render(host, {
+        sitekey: siteKey,
+        action,
+        appearance: "interaction-only",
+        execution: "render",
+        callback: (token) => settleResolve(token),
+        "error-callback": (errorCode) => {
+          settleReject(new Error(formatTurnstileError(errorCode)));
+          return true;
+        },
+        "expired-callback": () => {
+          settleReject(
+            new Error("Token anti-bot (Turnstile) kedaluwarsa. Silakan coba lagi.")
+          );
+        },
+        "timeout-callback": () => {
+          settleReject(
+            new Error("Verifikasi anti-bot (Turnstile) timeout. Silakan coba lagi.")
+          );
+        },
+        "unsupported-callback": () => {
+          settleReject(
+            new Error(
+              "Browser ini tidak mendukung verifikasi anti-bot (Turnstile)."
+            )
+          );
+        },
+      });
+    } catch (err) {
+      settleReject(
+        err instanceof Error ? err : new Error(formatTurnstileError())
+      );
     }
   });
 }
