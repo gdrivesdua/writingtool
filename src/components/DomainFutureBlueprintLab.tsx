@@ -24,6 +24,7 @@ import {
   Quote,
 } from "lucide-react";
 import type { DomainStockItem } from "../data/domainStock";
+import { apiFetch } from "../utils/turnstileClient";
 import type {
   BlueprintArticleIdea,
   BlueprintMarketMode,
@@ -245,7 +246,7 @@ export const DomainFutureBlueprintLab: React.FC<DomainFutureBlueprintLabProps> =
     setErrorMsg(null);
 
     try {
-      const resp = await fetch("/api/domains/future-blueprint", {
+      const resp = await apiFetch("/api/domains/future-blueprint", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

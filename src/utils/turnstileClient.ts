@@ -31,7 +31,6 @@ interface SecurityConfig {
 
 let configPromise: Promise<SecurityConfig> | null = null;
 let scriptPromise: Promise<void> | null = null;
-let interceptorInstalled = false;
 
 async function fetchSecurityConfig(): Promise<SecurityConfig> {
   if (configPromise) return configPromise;
@@ -178,37 +177,31 @@ function isPublicAiPost(input: RequestInfo | URL, init?: RequestInit): boolean {
   }
 }
 
-export function installTurnstileApiClient(): void {
-  if (typeof window === "undefined" || interceptorInstalled) return;
-  interceptorInstalled = true;
+export async function apiFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  if (!isPublicAiPost(input, init)) {
+    return fetch(input, init);
+  }
 
-  const nativeFetch = window.fetch.bind(window);
-  window.fetch = async (
-    input: RequestInfo | URL,
-    init?: RequestInit
-  ): Promise<Response> => {
-    if (!isPublicAiPost(input, init)) {
-      return nativeFetch(input, init);
-    }
+  const headers = new Headers(
+    init?.headers || (input instanceof Request ? input.headers : undefined)
+  );
+  if (headers.has("x-turnstile-token")) {
+    return fetch(input, init);
+  }
 
-    const headers = new Headers(
-      init?.headers || (input instanceof Request ? input.headers : undefined)
-    );
-    if (headers.has("x-turnstile-token")) {
-      return nativeFetch(input, init);
-    }
+  const cfg = await fetchSecurityConfig();
+  if (!cfg.turnstileRequired || !cfg.turnstileSiteKey) {
+    return fetch(input, init);
+  }
 
-    const cfg = await fetchSecurityConfig();
-    if (!cfg.turnstileRequired || !cfg.turnstileSiteKey) {
-      return nativeFetch(input, init);
-    }
+  const token = await getTurnstileToken(cfg.turnstileSiteKey);
+  headers.set("X-Turnstile-Token", token);
 
-    const token = await getTurnstileToken(cfg.turnstileSiteKey);
-    headers.set("X-Turnstile-Token", token);
-
-    return nativeFetch(input, {
-      ...init,
-      headers,
-    });
-  };
+  return fetch(input, {
+    ...init,
+    headers,
+  });
 }

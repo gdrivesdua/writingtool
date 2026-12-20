@@ -10,6 +10,7 @@ import type { TrendRadarResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface TrendRadarLabProps {
   onGoToBrief: (topic: string, niche: string) => void;
@@ -47,7 +48,7 @@ export const TrendRadarLab: React.FC<TrendRadarLabProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/trend-radar", {
+      const response = await apiFetch("/api/trend-radar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ niche, market, focus, uiLanguage: isEn ? "en" : "id" }),

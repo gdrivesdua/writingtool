@@ -17,6 +17,7 @@ import type {
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface LinkArchitectLabProps {
   articles: BlogArticle[];
@@ -290,7 +291,7 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
     setLoadingInternal(true);
     setInternalError(null);
     try {
-      const resp = await fetch("/api/link-architect/internal", {
+      const resp = await apiFetch("/api/link-architect/internal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -334,7 +335,7 @@ export const LinkArchitectLab: React.FC<LinkArchitectLabProps> = ({
     setLoadingNetwork(true);
     setNetworkError(null);
     try {
-      const resp = await fetch("/api/link-architect/network", {
+      const resp = await apiFetch("/api/link-architect/network", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

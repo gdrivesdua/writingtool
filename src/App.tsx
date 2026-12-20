@@ -96,7 +96,7 @@ import {
   CookieConsentBanner,
   openCookieSettings,
 } from "./components/CookieConsentBanner";
-import { installTurnstileApiClient } from "./utils/turnstileClient";
+import { apiFetch } from "./utils/turnstileClient";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
 import { BrandLogo } from "./components/BrandLogo";
 import {
@@ -699,7 +699,6 @@ export default function App() {
   }, [uiPrefs]);
 
   useEffect(() => {
-    installTurnstileApiClient();
     const onPopState = () => {
       setActiveModule(getPageSeoByPath(window.location.pathname).id);
     };
@@ -1277,7 +1276,7 @@ export default function App() {
     let result: SerpGroundingResult;
 
     try {
-      const response = await fetch("/api/domains/serp-grounding", {
+      const response = await apiFetch("/api/domains/serp-grounding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

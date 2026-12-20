@@ -11,6 +11,7 @@ import type { ArticleAuditResult, BlogArticle } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 import {
   displayInputToIdr,
   formatRpm,
@@ -110,7 +111,7 @@ export const TrafficRescueLab: React.FC<TrafficRescueLabProps> = ({
     setError(null);
 
     try {
-      const response = await fetch("/api/analyze-article", {
+      const response = await apiFetch("/api/analyze-article", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -21,6 +21,7 @@ import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 import { formatMoney } from "../utils/currency";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface AdSenseMonetizationLabProps {
   monthlyTargetIdr: number;
@@ -203,7 +204,7 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
     setLoadingAudit(true);
     setAuditError(null);
     try {
-      const response = await fetch("/api/adsense-audit", {
+      const response = await apiFetch("/api/adsense-audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -253,7 +254,7 @@ export const AdSenseMonetizationLab: React.FC<AdSenseMonetizationLabProps> = ({
     setLoadingWidget(true);
     setWidgetError(null);
     try {
-      const response = await fetch("/api/generate-widget", {
+      const response = await apiFetch("/api/generate-widget", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

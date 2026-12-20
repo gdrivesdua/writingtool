@@ -15,6 +15,7 @@ import type { MicroToolOpportunityResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface MicroToolOpportunityLabProps {
   domains: DomainStockItem[];
@@ -266,7 +267,7 @@ export const MicroToolOpportunityLab: React.FC<
     setErrorMsg(null);
 
     try {
-      const response = await fetch("/api/microtool-opportunities", {
+      const response = await apiFetch("/api/microtool-opportunities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

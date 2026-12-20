@@ -4,6 +4,7 @@ import type { BlogArticle, ContentBriefResult } from "../types/blogger";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface ContentBriefStudioProps {
   articles: BlogArticle[];
@@ -66,7 +67,7 @@ export const ContentBriefStudio: React.FC<ContentBriefStudioProps> = ({
     setError(null);
 
     try {
-      const response = await fetch("/api/generate-brief", {
+      const response = await apiFetch("/api/generate-brief", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

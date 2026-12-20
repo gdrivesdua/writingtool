@@ -20,6 +20,7 @@ import type {
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface GoogleTrendsValidatorLabProps {
   onGoToBrief: (topic: string, niche: string) => void;
@@ -162,7 +163,7 @@ export const GoogleTrendsValidatorLab: React.FC<
     setLoadingRecommend(true);
     setRecommendError(null);
     try {
-      const resp = await fetch("/api/google-trends/recommend", {
+      const resp = await apiFetch("/api/google-trends/recommend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -218,7 +219,7 @@ export const GoogleTrendsValidatorLab: React.FC<
     setLoadingValidate(true);
     setValidateError(null);
     try {
-      const resp = await fetch("/api/google-trends/validate", {
+      const resp = await apiFetch("/api/google-trends/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -278,7 +279,7 @@ export const GoogleTrendsValidatorLab: React.FC<
     setLoadingBalance(true);
     setBalanceError(null);
     try {
-      const resp = await fetch("/api/google-trends/balance", {
+      const resp = await apiFetch("/api/google-trends/balance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

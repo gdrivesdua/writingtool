@@ -13,6 +13,7 @@ import { detectAiSummaryRiskHeuristic } from "../utils/aiRiskHeuristic";
 import { AiPromptBridgeBox } from "./AiPromptBridgeBox";
 import { AiErrorNotice } from "./AiErrorNotice";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
+import { apiFetch } from "../utils/turnstileClient";
 
 interface AiReplacementGuardLabProps {
   initialTitle?: string;
@@ -150,7 +151,7 @@ export const AiReplacementGuardLab: React.FC<AiReplacementGuardLabProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch("/api/ai-replacement-warning", {
+      const resp = await apiFetch("/api/ai-replacement-warning", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
