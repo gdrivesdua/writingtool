@@ -663,7 +663,80 @@ export const PrivacyPolicyPage: React.FC<TrustNavProps> = ({
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            {tr("7. Hak Pengguna & Perlindungan Data", "7. Your Privacy Rights")}
+            {tr(
+              "7. Proteksi Bot Cloudflare Turnstile (Mode Invisible)",
+              "7. Cloudflare Turnstile Bot Protection (Invisible Mode)"
+            )}
+          </h2>
+          <p>
+            {isEn ? (
+              <>
+                To protect our public AI endpoints from automated abuse without
+                intrusive visual puzzles, FIGXO uses{" "}
+                <strong>Cloudflare Turnstile in Invisible mode</strong>. When
+                you submit a request to an AI lab, Turnstile silently processes
+                minimal technical signals (such as IP address, TLS fingerprint,
+                and browser characteristics) strictly to verify that traffic is
+                legitimate and not automated—not for advertising or tracking.
+                Details on how Cloudflare processes these signals are governed
+                by the{" "}
+                <a
+                  href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-700 hover:underline font-medium"
+                >
+                  Cloudflare Turnstile Privacy Addendum
+                </a>{" "}
+                and the{" "}
+                <a
+                  href="https://www.cloudflare.com/privacypolicy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-700 hover:underline font-medium"
+                >
+                  Cloudflare Privacy Policy
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                Untuk melindungi endpoint AI publik dari penyalahgunaan bot
+                tanpa menampilkan puzzle CAPTCHA yang mengganggu, FIGXO
+                menggunakan{" "}
+                <strong>Cloudflare Turnstile dalam mode Invisible</strong>. Saat
+                Anda mengirim permintaan di salah satu lab AI, Turnstile
+                memproses sinyal teknis minimal di latar belakang (seperti alamat
+                IP, TLS fingerprint, dan karakteristik browser) semata-mata
+                untuk membedakan trafik manusia dari bot—bukan untuk iklan atau
+                pelacakan lintas situs. Ketentuan pemrosesan data tersebut
+                diatur dalam{" "}
+                <a
+                  href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-700 hover:underline font-medium"
+                >
+                  Cloudflare Turnstile Privacy Addendum
+                </a>{" "}
+                serta{" "}
+                <a
+                  href="https://www.cloudflare.com/privacypolicy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-700 hover:underline font-medium"
+                >
+                  Kebijakan Privasi Cloudflare
+                </a>
+                .
+              </>
+            )}
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-slate-900">
+            {tr("8. Hak Pengguna & Perlindungan Data", "8. Your Privacy Rights")}
           </h2>
           <p>
             {tr(
@@ -675,7 +748,7 @@ export const PrivacyPolicyPage: React.FC<TrustNavProps> = ({
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-slate-900">
-            {tr("8. Perubahan Kebijakan & Kontak", "8. Policy Updates & Contact")}
+            {tr("9. Perubahan Kebijakan & Kontak", "9. Policy Updates & Contact")}
           </h2>
           <p>
             {isEn ? (

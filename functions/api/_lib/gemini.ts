@@ -5,6 +5,7 @@ export interface Env {
   APP_URL?: string;
   TURNSTILE_SECRET_KEY?: string;
   VITE_TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_ALLOWED_HOSTNAMES?: string;
   FIREBASE_PROJECT_ID?: string;
 }
 

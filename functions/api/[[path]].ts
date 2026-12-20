@@ -1,5 +1,7 @@
 import { PagesRequestContext, jsonResponse } from "./_lib/gemini.ts";
 import {
+  DEFAULT_TURNSTILE_SITE_KEY,
+  TURNSTILE_ACTION,
   attachRateLimitHeaders,
   checkRateLimit,
   getClientIp,
@@ -72,7 +74,10 @@ const ROUTES: Record<string, RouteEntry> = {
     handler: ({ env }) =>
       jsonResponse({
         turnstileRequired: Boolean((env.TURNSTILE_SECRET_KEY || "").trim()),
-        turnstileSiteKey: (env.VITE_TURNSTILE_SITE_KEY || "").trim(),
+        turnstileSiteKey: (
+          env.VITE_TURNSTILE_SITE_KEY || DEFAULT_TURNSTILE_SITE_KEY
+        ).trim(),
+        turnstileAction: TURNSTILE_ACTION,
       }),
   },
   "/api/analyze-article": {

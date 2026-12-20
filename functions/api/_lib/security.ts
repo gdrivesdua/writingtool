@@ -116,6 +116,43 @@ export function attachRateLimitHeaders(
   });
 }
 
+export const DEFAULT_TURNSTILE_SITE_KEY = "0x4AAAAAAG5mCdkCuEpuH60a";
+export const TURNSTILE_ACTION = "figxo_public_ai";
+
+const SITEVERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SITEVERIFY_TIMEOUT_MS = 8_000;
+
+function isLocalHostname(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  return h === "localhost" || h === "127.0.0.1" || h === "::1";
+}
+
+function isAllowedTurnstileHostname(
+  outcomeHostname: string,
+  request: Request,
+  env: Env
+): boolean {
+  const normalized = outcomeHostname.trim().toLowerCase();
+  if (!normalized) return false;
+
+  const requestHost = new URL(request.url).hostname.toLowerCase();
+  if (isLocalHostname(normalized) && !isLocalHostname(requestHost)) {
+    return false;
+  }
+
+  const configuredList = (env.TURNSTILE_ALLOWED_HOSTNAMES || "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (configuredList.length > 0) {
+    return configuredList.includes(normalized);
+  }
+
+  return normalized === requestHost;
+}
+
 export async function verifyTurnstileIfConfigured(
   request: Request,
   env: Env
@@ -126,8 +163,12 @@ export async function verifyTurnstileIfConfigured(
     return null;
   }
 
-  const token = (request.headers.get("x-turnstile-token") || "").trim();
-  if (!token || token.length > 4096) {
+  const token = (
+    request.headers.get("x-turnstile-token") ||
+    request.headers.get("cf-turnstile-response") ||
+    ""
+  ).trim();
+  if (!token || token.length > 2048) {
     return jsonResponse(
       {
         error:
@@ -138,22 +179,24 @@ export async function verifyTurnstileIfConfigured(
     );
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SITEVERIFY_TIMEOUT_MS);
+
   try {
     const form = new FormData();
     form.append("secret", secret);
     form.append("response", token);
+    form.append("idempotency_key", crypto.randomUUID());
     const ip = getClientIp(request);
     if (ip && ip !== "unknown") {
       form.append("remoteip", ip);
     }
 
-    const resp = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        body: form,
-      }
-    );
+    const resp = await fetch(SITEVERIFY_URL, {
+      method: "POST",
+      body: form,
+      signal: controller.signal,
+    });
     if (!resp.ok) {
       return jsonResponse(
         {
@@ -167,6 +210,8 @@ export async function verifyTurnstileIfConfigured(
 
     const outcome = (await resp.json()) as {
       success?: boolean;
+      hostname?: string;
+      action?: string;
       "error-codes"?: string[];
     };
     if (!outcome.success) {
@@ -179,6 +224,32 @@ export async function verifyTurnstileIfConfigured(
         403
       );
     }
+
+    if (
+      !outcome.hostname ||
+      !isAllowedTurnstileHostname(outcome.hostname, request, env)
+    ) {
+      return jsonResponse(
+        {
+          error:
+            "Token verifikasi anti-bot tidak cocok dengan domain aplikasi ini.",
+          code: "TURNSTILE_INVALID",
+        },
+        403
+      );
+    }
+
+    if (outcome.action && outcome.action !== TURNSTILE_ACTION) {
+      return jsonResponse(
+        {
+          error:
+            "Token verifikasi anti-bot tidak valid untuk tindakan ini.",
+          code: "TURNSTILE_INVALID",
+        },
+        403
+      );
+    }
+
     return null;
   } catch {
     return jsonResponse(
@@ -189,6 +260,8 @@ export async function verifyTurnstileIfConfigured(
       },
       503
     );
+  } finally {
+    clearTimeout(timer);
   }
 }
 

@@ -1,11 +1,14 @@
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const DEFAULT_TURNSTILE_SITE_KEY = "0x4AAAAAAG5mCdkCuEpuH60a";
+const DEFAULT_TURNSTILE_ACTION = "figxo_public_ai";
 
 interface TurnstileApi {
   render: (
     container: HTMLElement,
     options: {
       sitekey: string;
+      action?: string;
       size?: "invisible" | "compact" | "normal" | "flexible";
       execution?: "render" | "execute";
       callback?: (token: string) => void;
@@ -27,6 +30,7 @@ declare global {
 interface SecurityConfig {
   turnstileRequired: boolean;
   turnstileSiteKey: string;
+  turnstileAction: string;
 }
 
 let configPromise: Promise<SecurityConfig> | null = null;
@@ -34,7 +38,9 @@ let scriptPromise: Promise<void> | null = null;
 
 async function fetchSecurityConfig(): Promise<SecurityConfig> {
   if (configPromise) return configPromise;
-  const envSiteKey = (import.meta.env.VITE_TURNSTILE_SITE_KEY || "").trim();
+  const envSiteKey = (
+    import.meta.env.VITE_TURNSTILE_SITE_KEY || DEFAULT_TURNSTILE_SITE_KEY
+  ).trim();
 
   configPromise = (async () => {
     try {
@@ -43,15 +49,26 @@ async function fetchSecurityConfig(): Promise<SecurityConfig> {
         cache: "no-store",
       });
       if (!resp.ok) {
-        return { turnstileRequired: false, turnstileSiteKey: envSiteKey };
+        return {
+          turnstileRequired: false,
+          turnstileSiteKey: envSiteKey,
+          turnstileAction: DEFAULT_TURNSTILE_ACTION,
+        };
       }
       const data = (await resp.json()) as Partial<SecurityConfig>;
       return {
         turnstileRequired: Boolean(data.turnstileRequired),
         turnstileSiteKey: (data.turnstileSiteKey || envSiteKey).trim(),
+        turnstileAction: (
+          data.turnstileAction || DEFAULT_TURNSTILE_ACTION
+        ).trim(),
       };
     } catch {
-      return { turnstileRequired: false, turnstileSiteKey: envSiteKey };
+      return {
+        turnstileRequired: false,
+        turnstileSiteKey: envSiteKey,
+        turnstileAction: DEFAULT_TURNSTILE_ACTION,
+      };
     }
   })();
 
@@ -90,7 +107,10 @@ function loadTurnstileScript(): Promise<void> {
   return scriptPromise;
 }
 
-export async function getTurnstileToken(siteKey: string): Promise<string> {
+export async function getTurnstileToken(
+  siteKey: string,
+  action = DEFAULT_TURNSTILE_ACTION
+): Promise<string> {
   await loadTurnstileScript();
   const turnstile = window.turnstile;
   if (!turnstile) {
@@ -125,6 +145,7 @@ export async function getTurnstileToken(siteKey: string): Promise<string> {
     try {
       widgetId = turnstile.render(host, {
         sitekey: siteKey,
+        action,
         size: "invisible",
         callback: (token) => {
           window.clearTimeout(timeout);
@@ -197,7 +218,10 @@ export async function apiFetch(
     return fetch(input, init);
   }
 
-  const token = await getTurnstileToken(cfg.turnstileSiteKey);
+  const token = await getTurnstileToken(
+    cfg.turnstileSiteKey,
+    cfg.turnstileAction
+  );
   headers.set("X-Turnstile-Token", token);
 
   return fetch(input, {
