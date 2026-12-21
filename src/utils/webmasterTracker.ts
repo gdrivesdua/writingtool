@@ -865,7 +865,12 @@ function splitCsvLine(line: string): string[] {
 }
 
 function extractHostname(value: string): string {
-  const trimmed = value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "");
+  const trimmed = value
+    .trim()
+    .toLowerCase()
+    .replace(/^sc-domain:/, "")
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "");
   const host = trimmed.split("/")[0]?.split("?")[0]?.split(":")[0] ?? "";
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) ? host : "";
 }
@@ -886,9 +891,43 @@ function parseOptionalFloat(val: unknown): number | null {
   return Number.isFinite(n) ? Number(n.toFixed(1)) : null;
 }
 
+export function looksLikeBinaryOrZip(text: string): boolean {
+  if (!text) return false;
+  if (
+    text.startsWith("PK\x03\x04") ||
+    text.startsWith("PK\x05\x06") ||
+    text.startsWith("PK\x07\x08") ||
+    text.startsWith("%PDF-") ||
+    text.startsWith("\xD0\xCF\x11\xE0")
+  ) {
+    return true;
+  }
+  const sample = text.slice(0, 2000);
+  if (sample.includes("\u0000")) return true;
+  if (
+    /^PK[\s\S]{0,80}(chart|pages|queries|countries|devices|filters|dates|search appearance|halaman|kueri|tanggal)\.csv/i.test(
+      sample
+    )
+  ) {
+    return true;
+  }
+  let suspiciousCount = 0;
+  for (let i = 0; i < sample.length; i++) {
+    const code = sample.charCodeAt(i);
+    if (
+      code === 0xfffd ||
+      (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d)
+    ) {
+      suspiciousCount++;
+    }
+  }
+  return sample.length >= 20 && suspiciousCount / sample.length >= 0.08;
+}
+
 export interface ParsedGscImportResult {
   matched: Array<{ domain: string; metrics: GscDomainMetrics }>;
   ignoredRows: number;
+  needsFallbackDomain?: boolean;
   error?: string;
 }
 
@@ -897,9 +936,18 @@ export function parseGscImportText(
   knownDomains: DomainStockItem[],
   fallbackDomain?: string
 ): ParsedGscImportResult {
-  const trimmed = rawText.trim();
+  const trimmed = rawText.replace(/^\uFEFF/, "").trim();
   if (!trimmed) {
     return { matched: [], ignoredRows: 0, error: "Input CSV/JSON GSC masih kosong." };
+  }
+
+  if (looksLikeBinaryOrZip(trimmed)) {
+    return {
+      matched: [],
+      ignoredRows: 0,
+      error:
+        "File ZIP/biner terdeteksi. Unggah file .zip resmi GSC lewat tombol Pilih File atau ekstrak terlebih dahulu menjadi .csv/.json.",
+    };
   }
 
   const knownSet = new Set(knownDomains.map((d) => d.domain.toLowerCase()));
@@ -921,6 +969,8 @@ export function parseGscImportText(
   >();
 
   let ignoredRows = 0;
+  let canInferIndexedFromRows = true;
+  let needsFallbackDomain = false;
 
   const ensureBucket = (dom: string) => {
     let entry = byDomain.get(dom);
@@ -1031,7 +1081,14 @@ export function parseGscImportText(
     const clicksCol = findCol(["click", "klik"]);
     const imprCol = findCol(["impression", "tayangan"]);
     const posCol = findCol(["position", "posisi"]);
-    const queryCol = findCol(["query", "kueri", "keyword"]);
+    const queryCol = findCol(["query", "queries", "kueri", "keyword"]);
+
+    // Chart.csv (Date) / Queries.csv (Top queries) lack URL/domain columns:
+    // don't count daily/query rows as indexed pages, and prompt user for Default Domain if missing.
+    canInferIndexedFromRows = domainCol >= 0;
+    if (domainCol < 0 && !fallbackDomain) {
+      needsFallbackDomain = true;
+    }
 
     for (let i = 1; i < lines.length; i++) {
       const cols = splitCsvLine(lines[i]);
@@ -1072,10 +1129,14 @@ export function parseGscImportText(
   const matched = Array.from(byDomain.entries()).map(([domain, b]) => {
     const avgPos =
       b.posCount > 0 ? Number((b.posSum / b.posCount).toFixed(1)) : null;
-    // If GSC Top Pages CSV was pasted (no explicit indexed column, >0 rows with impressions),
-    // use unique page count as minimum known indexed pages if user omitted explicit indexed column.
+    // If GSC Top Pages CSV was pasted (no explicit indexed column, URL column present, >0 rows with impressions),
+    // use row count as minimum known indexed pages if user omitted explicit indexed column.
     const inferredIndexed =
-      b.indexed !== null ? b.indexed : b.hasImpressions ? b.pageCount : null;
+      b.indexed !== null
+        ? b.indexed
+        : canInferIndexedFromRows && b.hasImpressions
+          ? b.pageCount
+          : null;
     return {
       domain,
       metrics: {
@@ -1090,7 +1151,11 @@ export function parseGscImportText(
     };
   });
 
-  return { matched, ignoredRows };
+  return {
+    matched,
+    ignoredRows,
+    ...(needsFallbackDomain ? { needsFallbackDomain: true } : {}),
+  };
 }
 
 export const CLOUDFLARE_D1_SCHEMA_SQL = `-- Skema Cloudflare D1 (SQLite) untuk Webmaster Tracker FIGXO

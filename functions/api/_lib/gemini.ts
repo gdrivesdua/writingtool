@@ -70,7 +70,8 @@ export async function readJsonBody<T = Record<string, unknown>>(
     throw new Error("BODY_TOO_LARGE");
   }
   const text = await request.text();
-  if (text.length > maxBytes) {
+  const byteLength = new TextEncoder().encode(text).byteLength;
+  if (byteLength > maxBytes) {
     throw new Error("BODY_TOO_LARGE");
   }
   if (!text.trim()) {
@@ -96,10 +97,13 @@ export async function executeGeminiWithFallback<T>(
   action: (modelName: string) => Promise<T>,
   preferredModel?: string
 ): Promise<{ result: T; modelUsed: string }> {
-  const modelChain = [
-    preferredModel || MODEL_ID,
-    ...RESILIENT_FALLBACK_MODELS,
-  ].filter((m, idx, arr) => arr.indexOf(m) === idx);
+  const safePreferred =
+    preferredModel && RESILIENT_FALLBACK_MODELS.includes(preferredModel)
+      ? preferredModel
+      : MODEL_ID;
+  const modelChain = [safePreferred, ...RESILIENT_FALLBACK_MODELS].filter(
+    (m, idx, arr) => arr.indexOf(m) === idx
+  );
 
   let lastErr: unknown = null;
   for (const model of modelChain) {

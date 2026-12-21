@@ -783,3 +783,168 @@ html[data-theme="dark-green"] .ai-badge-low {
   box-shadow: 0 0 0 1px #f43f5e;
 }
 
+/* ============================================================================
+   Floating Submenus & Popovers — Distinct Elevated Surface (All 4 Themes)
+   Separates floating menus clearly from the active page background & cards.
+   ============================================================================ */
+
+.floating-submenu {
+  --wt-float-bg: #e7eef6;
+  --wt-float-border: #b4c4d8;
+  --wt-float-divider: #c7d4e4;
+  --wt-float-header: #dae4f0;
+  --wt-float-item-bg: #f8fafc;
+  --wt-float-item-border: #c5d2e2;
+  --wt-float-item-hover: #ffffff;
+  --wt-float-item-active-bg: #ffffff;
+  --wt-float-item-active-border: #334155;
+  --wt-float-shadow:
+    0 20px 42px -12px rgba(15, 23, 42, 0.28),
+    0 8px 18px -6px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+
+  background-color: var(--wt-float-bg);
+  border: 1px solid var(--wt-float-border);
+  box-shadow: var(--wt-float-shadow);
+}
+
+html[data-theme="desert-storm"] .floating-submenu {
+  --wt-float-bg: #dfd0b5;
+  --wt-float-border: #a38960;
+  --wt-float-divider: #c4b08c;
+  --wt-float-header: #d3c0a0;
+  --wt-float-item-bg: #f4ecdd;
+  --wt-float-item-border: #bfa882;
+  --wt-float-item-hover: #faf5eb;
+  --wt-float-item-active-bg: #fffaf0;
+  --wt-float-item-active-border: #8a4b0f;
+  --wt-float-shadow:
+    0 20px 42px -12px rgba(44, 35, 23, 0.34),
+    0 8px 18px -6px rgba(44, 35, 23, 0.18),
+    0 0 0 1px rgba(44, 35, 23, 0.06);
+}
+
+html[data-theme="dark-navy"] .floating-submenu {
+  --wt-float-bg: #2a3a52;
+  --wt-float-border: #526a8d;
+  --wt-float-divider: #3e5270;
+  --wt-float-header: #223045;
+  --wt-float-item-bg: #1e2b3f;
+  --wt-float-item-border: #425777;
+  --wt-float-item-hover: #334663;
+  --wt-float-item-active-bg: #364b6b;
+  --wt-float-item-active-border: #f97316;
+  --wt-float-shadow:
+    0 22px 46px -10px rgba(2, 6, 23, 0.72),
+    0 10px 20px -6px rgba(2, 6, 23, 0.5),
+    0 0 0 1px rgba(148, 163, 184, 0.12);
+}
+
+html[data-theme="dark-green"] .floating-submenu {
+  --wt-float-bg: #102e1d;
+  --wt-float-border: #2a7849;
+  --wt-float-divider: #1d5734;
+  --wt-float-header: #0b2215;
+  --wt-float-item-bg: #081c11;
+  --wt-float-item-border: #1e5936;
+  --wt-float-item-hover: #153c26;
+  --wt-float-item-active-bg: #18442b;
+  --wt-float-item-active-border: #4ade80;
+  --wt-float-shadow:
+    0 22px 46px -10px rgba(0, 0, 0, 0.8),
+    0 10px 20px -6px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(74, 222, 128, 0.14);
+}
+
+.floating-submenu-header {
+  background-color: var(--wt-float-header);
+  border-bottom: 1px solid var(--wt-float-divider);
+}
+
+.floating-submenu-divider {
+  border-color: var(--wt-float-divider);
+}
+
+.floating-submenu-item {
+  background-color: var(--wt-float-item-bg);
+  border: 1px solid var(--wt-float-item-border);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.floating-submenu-item:hover {
+  background-color: var(--wt-float-item-hover);
+  border-color: var(--wt-float-border);
+}
+
+.floating-submenu-item-active {
+  background-color: var(--wt-float-item-active-bg);
+  border: 1.5px solid var(--wt-float-item-active-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.floating-submenu-link {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.floating-submenu-link:hover {
+  background-color: var(--wt-float-item-hover);
+}
+
+/* ============================================================================
+   Domain & WHOIS Table — Alternating Domain Row Surfaces (All 4 Themes)
+   Groups each domain row (+ optional expanded detail row) with a clear zebra tint.
+   ============================================================================ */
+
+.domain-table-body {
+  --wt-row-even: #ffffff;
+  --wt-row-even-hover: #eff4f9;
+  --wt-row-odd: #eef3f8;
+  --wt-row-odd-hover: #e2e9f2;
+  --wt-row-divider: #cbd5e1;
+}
+
+html[data-theme="desert-storm"] .domain-table-body {
+  --wt-row-even: #faf6ee;
+  --wt-row-even-hover: #efe6d4;
+  --wt-row-odd: #e8dac2;
+  --wt-row-odd-hover: #decbad;
+  --wt-row-divider: #c7b18c;
+}
+
+html[data-theme="dark-navy"] .domain-table-body {
+  --wt-row-even: #1e293b;
+  --wt-row-even-hover: #263449;
+  --wt-row-odd: #121b2d;
+  --wt-row-odd-hover: #1b2840;
+  --wt-row-divider: #334155;
+}
+
+html[data-theme="dark-green"] .domain-table-body {
+  --wt-row-even: #06140c;
+  --wt-row-even-hover: #0b2416;
+  --wt-row-odd: #0d2718;
+  --wt-row-odd-hover: #133722;
+  --wt-row-divider: #1a4a2e;
+}
+
+.domain-row-even {
+  background-color: var(--wt-row-even);
+  border-top: 1px solid var(--wt-row-divider);
+}
+
+.domain-row-even:hover {
+  background-color: var(--wt-row-even-hover);
+}
+
+.domain-row-odd {
+  background-color: var(--wt-row-odd);
+  border-top: 1px solid var(--wt-row-divider);
+}
+
+.domain-row-odd:hover {
+  background-color: var(--wt-row-odd-hover);
+}
+
+.domain-row-expanded {
+  border-top: none;
+}

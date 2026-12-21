@@ -12,7 +12,7 @@ import {
   readJsonBody,
   runGroundedResearch,
 } from "./gemini.ts";
-import { enforceMaxBodyLength } from "./security.ts";
+import { clampFiniteNumber, enforceMaxBodyLength } from "./security.ts";
 
 // 1. Bedah & Penyelamatan Artikel (Traffic Rescue)
 export async function handleAnalyzeArticle(
@@ -61,8 +61,8 @@ export async function handleAnalyzeArticle(
     if (lengthErr) return lengthErr;
 
     const ai = getAiClient(env);
-    const safeViews = Number(monthlyViews ?? 10);
-    const safeRpm = Number(currentRpmIdr ?? 12000);
+    const safeViews = clampFiniteNumber(monthlyViews, 10, 0, 1_000_000_000);
+    const safeRpm = clampFiniteNumber(currentRpmIdr, 12000, 0, 1_000_000_000);
     const targetLang =
       language === "en"
         ? isEn
@@ -365,7 +365,7 @@ export async function handleAdsenseAudit(
     const ai = getAiClient(env);
     const nicheInput =
       niches?.trim() || "Teknologi, Tutorial Coding, Keuangan Pribadi, Lifestyle";
-    const targetIdr = Number(monthlyTargetIdr ?? 5000000);
+    const targetIdr = clampFiniteNumber(monthlyTargetIdr, 5000000, 0, 1_000_000_000_000);
     const useUsd = currency === "USD" || language === "en";
     const formattedTarget = useUsd
       ? `$${Math.round(targetIdr / 16000).toLocaleString("en-US")}/month`

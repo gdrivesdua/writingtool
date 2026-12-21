@@ -7,13 +7,13 @@ Berikut hasil evaluasi menyeluruh terhadap **21 rute**, **25 komponen**, serta s
 
 ### A. Prioritas Tinggi (Keamanan, Kuota & Kepatuhan)
 
-1.  **Rate Limiting, Batas Panjang Karakter (maxLength), & Proteksi Bot (Turnstile)**
+1.  DONE **Rate Limiting, Batas Panjang Karakter (maxLength), & Proteksi Bot (Turnstile)**
     
-    -   Saat ini belum ada rate limit atau CAPTCHA/Turnstile di functions/api/[[path]].ts, padahal endpoint AI dan lookup domain terbuka untuk semua guest. Rawan bot menghabiskan kuota GEMINI_API_KEY.
+    -   Aktif di `functions/api/[[path]].ts` dan `server.ts` (`serverSecurity.ts`) lewat aturan terpusat di `functions/api/_lib/security.ts`: rate limit global per-IP (120/menit termasuk 404/405), health (60/menit), lookup (15/menit & 60/10menit), AI publik (8/menit & 30/10menit), dan Vault (20/menit/IP, 12/menit & 40/10menit/UID), batas ukuran payload berbasis stream UTF-8 (tahan `Transfer-Encoding: chunked`), validasi query string & seluruh field body (panjang, tipe, enum, rentang angka, `trendItems`, `articlesList`, `answers`, `history`, `preferredModel`), serta verifikasi Turnstile opsional.
         
-2.  **Verifikasi Token Login di Server untuk Endpoint Vault**
+2.  DONE **Verifikasi Token Login di Server untuk Endpoint Vault**
     
-    -   UI halaman **Domain AI Vault** dikunci dengan Google Sign-In, tetapi functions/api/_lib/domainVaultRoutes.ts (/api/vault/synthesize & /api/vault/consult) belum memvalidasi token autentikasi Firebase (Authorization: Bearer ...) di sisi server.
+    -   Endpoint `/api/vault/synthesize` & `/api/vault/consult` kini memvalidasi token autentikasi Firebase RS256 (`Authorization: Bearer ...`) di sisi server baik pada Cloudflare Pages Functions (`functions/api/[[path]].ts`) maupun Express (`server.ts` via `serverSecurity.ts`).
         
 3.  DONE **Banner Cookie Consent / CMP (untuk AdSense & GA4)**
     
@@ -30,13 +30,13 @@ Berikut hasil evaluasi menyeluruh terhadap **21 rute**, **25 komponen**, serta s
 
 ### B. Prioritas Menengah (UX, SEO & Ketahanan Data Guest)
 
-6.  **Halaman 404 Khusus**
+6.  DONE **Halaman 404 Khusus**
     
     -   public/_redirects me-rewrite semua path ke /index.html (status 200), dan getPageSeoByPath() langsung jatuh ke dashboard untuk URL acak—berpotensi memicu soft 404 di Google Search Console.
         
-7.  **Backup & Restore Workspace Lengkap (Export / Import JSON)**
+7.  DONE **Backup & Restore Workspace Lengkap (Export / Import JSON)**
     
-    -   Data guest (artikel, konfigurasi RPM, checklist, stok domain) tersimpan di localStorage. Saat ini baru tersedia ekspor/impor per modul (mis. CSV domain), belum ada backup 1-klik untuk seluruh state aplikasi.
+    -   Tersedia modal **Backup & Restore Workspace (JSON)** di header, footer, dan Quick Jump (`Ctrl+K`) untuk ekspor 1-klik (`figxo-backup-YYYY-MM-DD.json`) dan restore tervalidasi (mode **Ganti Workspace** atau **Gabungkan/Merge**, opsi sertakan preferensi UI, validasi format/versi/ukuran/allowlist kunci, tanpa menyentuh izin cookie perangkat).
         
 8.  DONE **Riwayat Hasil AI (History Log) di localStorage**
     
@@ -57,7 +57,7 @@ Berikut hasil evaluasi menyeluruh terhadap **21 rute**, **25 komponen**, serta s
     
 12.  **SERP Snippet & Meta Title/Description Previewer** langsung (hitung panjang piksel/karakter tanpa memanggil Gemini).
     
-13.  **Pembersihan file CV pribadi** di public/assets/aistudio/ sebelum push/deploy publik (agar file PDF berdata pribadi tidak dapat diunduh bebas).
+13.  DONE **Pembersihan file CV pribadi** di public/assets/aistudio/ sebelum push/deploy publik (agar file PDF berdata pribadi tidak dapat diunduh bebas).
     
 14.  DONE **Pesan error ramah khusus kuota (429) + tombol Retry / status koneksi** di tiap lab AI (serta opsi Bring Your Own Key di sisi klien jika kelak ingin opsi kuota mandiri).
     

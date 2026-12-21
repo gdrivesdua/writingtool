@@ -1,11 +1,15 @@
 import { PagesRequestContext, jsonResponse } from "./_lib/gemini.ts";
 import {
   DEFAULT_TURNSTILE_SITE_KEY,
+  SHARED_RATE_RULES,
   TURNSTILE_ACTION,
   attachRateLimitHeaders,
   checkRateLimit,
   getClientIp,
   rateLimitErrorResponse,
+  readBoundedJsonBody,
+  validateApiBodyLengths,
+  validateApiQueryParams,
   verifyTurnstileIfConfigured,
 } from "./_lib/security.ts";
 import { verifyFirebaseIdToken } from "./_lib/firebaseAuth.ts";
@@ -47,15 +51,6 @@ interface RouteEntry {
   maxBodyBytes?: number;
   handler: RouteHandler;
 }
-
-const RATE_RULES = {
-  health: { id: "health", windowMs: 60_000, maxRequests: 60 },
-  lookup: { id: "lookup", windowMs: 60_000, maxRequests: 25 },
-  publicAiMinute: { id: "ai-min", windowMs: 60_000, maxRequests: 8 },
-  publicAiBurst: { id: "ai-10m", windowMs: 10 * 60_000, maxRequests: 30 },
-  vaultUid: { id: "vault-uid", windowMs: 60_000, maxRequests: 12 },
-  vaultIp: { id: "vault-ip", windowMs: 60_000, maxRequests: 20 },
-} as const;
 
 const ROUTES: Record<string, RouteEntry> = {
   "/api/health": {
@@ -197,86 +192,115 @@ export async function onRequest(
   context: PagesRequestContext
 ): Promise<Response> {
   const { request, env } = context;
+  const clientIp = getClientIp(request);
+
+  // Global per-IP rate limit across ALL /api/* requests (protects 404/405 fuzzing too)
+  const globalRl = checkRateLimit(clientIp, SHARED_RATE_RULES.globalIp);
+  if (!globalRl.allowed) return rateLimitErrorResponse(globalRl);
+
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
+
+  const queryErr = validateApiQueryParams(pathname, url);
+  if (queryErr) return attachRateLimitHeaders(queryErr, globalRl);
+
   const route = ROUTES[pathname];
 
   if (!route) {
-    return jsonResponse({ error: "Endpoint API tidak ditemukan." }, 404);
-  }
-
-  if (request.method.toUpperCase() !== route.method) {
-    return new Response(
-      JSON.stringify({
-        error: `Metode ${request.method} tidak didukung. Gunakan ${route.method}.`,
-      }),
-      {
-        status: 405,
-        headers: {
-          "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "no-store",
-          Allow: route.method,
-        },
-      }
+    return attachRateLimitHeaders(
+      jsonResponse({ error: "Endpoint API tidak ditemukan." }, 404),
+      globalRl
     );
   }
 
-  // Early Content-Length guard before reading body
-  if (route.method === "POST" && route.maxBodyBytes) {
-    const clHeader = request.headers.get("content-length");
-    if (clHeader && Number(clHeader) > route.maxBodyBytes) {
-      return jsonResponse(
+  if (request.method.toUpperCase() !== route.method) {
+    return attachRateLimitHeaders(
+      new Response(
+        JSON.stringify({
+          error: `Metode ${request.method} tidak didukung. Gunakan ${route.method}.`,
+        }),
         {
-          error: `Ukuran payload terlalu besar (maks ${Math.round(
-            route.maxBodyBytes / 1024
-          )}KB).`,
-          code: "PAYLOAD_TOO_LARGE",
-        },
-        413
-      );
-    }
+          status: 405,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+            Allow: route.method,
+          },
+        }
+      ),
+      globalRl
+    );
   }
 
-  const clientIp = getClientIp(request);
-
   if (route.tier === "health") {
-    const rl = checkRateLimit(clientIp, RATE_RULES.health);
+    const rl = checkRateLimit(clientIp, SHARED_RATE_RULES.health);
     if (!rl.allowed) return rateLimitErrorResponse(rl);
     const res = await route.handler(context);
     return attachRateLimitHeaders(res, rl);
   }
 
   if (route.tier === "lookup") {
-    const rl = checkRateLimit(clientIp, RATE_RULES.lookup);
-    if (!rl.allowed) return rateLimitErrorResponse(rl);
+    const rlMin = checkRateLimit(clientIp, SHARED_RATE_RULES.lookupMinute);
+    if (!rlMin.allowed) return rateLimitErrorResponse(rlMin);
+
+    const rlBurst = checkRateLimit(clientIp, SHARED_RATE_RULES.lookupBurst);
+    if (!rlBurst.allowed) return rateLimitErrorResponse(rlBurst);
+
     const res = await route.handler(context);
-    return attachRateLimitHeaders(res, rl);
+    return attachRateLimitHeaders(res, rlMin);
   }
 
   if (route.tier === "vault") {
     // Verify Firebase ID token strictly before spending rate limit or AI quota
     const authResult = await verifyFirebaseIdToken(request, env);
-    if (!authResult.ok) return authResult.response;
+    if (!authResult.ok) return attachRateLimitHeaders(authResult.response, globalRl);
 
-    const ipRl = checkRateLimit(clientIp, RATE_RULES.vaultIp);
+    const ipRl = checkRateLimit(clientIp, SHARED_RATE_RULES.vaultIp);
     if (!ipRl.allowed) return rateLimitErrorResponse(ipRl);
 
-    const uidRl = checkRateLimit(authResult.user.uid, RATE_RULES.vaultUid);
-    if (!uidRl.allowed) return rateLimitErrorResponse(uidRl);
+    const uidRlMin = checkRateLimit(
+      authResult.user.uid,
+      SHARED_RATE_RULES.vaultUidMinute
+    );
+    if (!uidRlMin.allowed) return rateLimitErrorResponse(uidRlMin);
+
+    const uidRlBurst = checkRateLimit(
+      authResult.user.uid,
+      SHARED_RATE_RULES.vaultUidBurst
+    );
+    if (!uidRlBurst.allowed) return rateLimitErrorResponse(uidRlBurst);
+
+    const bodyResult = await readBoundedJsonBody(
+      request,
+      route.maxBodyBytes ?? 512 * 1024
+    );
+    if (!bodyResult.ok) return attachRateLimitHeaders(bodyResult.response, uidRlMin);
+
+    const lengthErr = validateApiBodyLengths(pathname, bodyResult.data);
+    if (lengthErr) return attachRateLimitHeaders(lengthErr, uidRlMin);
 
     const res = await route.handler(context);
-    return attachRateLimitHeaders(res, uidRl);
+    return attachRateLimitHeaders(res, uidRlMin);
   }
 
-  // Public AI routes: rate limit per IP (1-min + 10-min burst) + optional Turnstile check
-  const rlMin = checkRateLimit(clientIp, RATE_RULES.publicAiMinute);
+  // Public AI routes: rate limit per IP (1-min + 10-min burst) + optional Turnstile + bounded JSON + strict field validation
+  const rlMin = checkRateLimit(clientIp, SHARED_RATE_RULES.publicAiMinute);
   if (!rlMin.allowed) return rateLimitErrorResponse(rlMin);
 
-  const rlBurst = checkRateLimit(clientIp, RATE_RULES.publicAiBurst);
+  const rlBurst = checkRateLimit(clientIp, SHARED_RATE_RULES.publicAiBurst);
   if (!rlBurst.allowed) return rateLimitErrorResponse(rlBurst);
 
   const turnstileError = await verifyTurnstileIfConfigured(request, env);
-  if (turnstileError) return turnstileError;
+  if (turnstileError) return attachRateLimitHeaders(turnstileError, rlMin);
+
+  const bodyResult = await readBoundedJsonBody(
+    request,
+    route.maxBodyBytes ?? 128 * 1024
+  );
+  if (!bodyResult.ok) return attachRateLimitHeaders(bodyResult.response, rlMin);
+
+  const lengthErr = validateApiBodyLengths(pathname, bodyResult.data);
+  if (lengthErr) return attachRateLimitHeaders(lengthErr, rlMin);
 
   const res = await route.handler(context);
   return attachRateLimitHeaders(res, rlMin);

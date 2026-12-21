@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   LayoutDashboard,
   Activity,
@@ -18,18 +18,27 @@ import {
   Calculator,
   PanelLeftClose,
   PanelLeftOpen,
-  Sun,
-  Moon,
-  Terminal,
-  Contrast,
   X,
   Rocket,
   ChevronDown,
   ChevronRight,
-  Mountain,
-  Check,
+  SlidersHorizontal,
   Search,
   History,
+  DatabaseBackup,
+  AlignLeft,
+  Link2,
+  Tag,
+  Eye,
+  Code2,
+  FileCheck2,
+  Maximize2,
+  GitCompareArrows,
+  FileCode2,
+  FileSearch,
+  ImageDown,
+  RefreshCw,
+  Camera,
 } from "lucide-react";
 import {
   UiLanguageContext,
@@ -101,6 +110,25 @@ import {
 } from "./components/CookieConsentBanner";
 import { AiHistoryDrawer } from "./components/AiHistoryDrawer";
 import { QuickJumpModal } from "./components/QuickJumpModal";
+import { WorkspaceBackupModal } from "./components/WorkspaceBackupModal";
+import {
+  FlagGlyph,
+  HeaderPreferencesPopover,
+} from "./components/HeaderPreferencesPopover";
+import { WordCounterLab } from "./components/WordCounterLab";
+import { SlugCaseConverterLab } from "./components/SlugCaseConverterLab";
+import { UtmBuilderLab } from "./components/UtmBuilderLab";
+import { SerpSimulatorLab } from "./components/SerpSimulatorLab";
+import { SchemaGeneratorLab } from "./components/SchemaGeneratorLab";
+import { AdsTxtValidatorLab } from "./components/AdsTxtValidatorLab";
+import { AdUnitPreviewerLab } from "./components/AdUnitPreviewerLab";
+import { DiffCheckerLab } from "./components/DiffCheckerLab";
+import { HtmlToMarkdownLab } from "./components/HtmlToMarkdownLab";
+import { RobotsSitemapTesterLab } from "./components/RobotsSitemapTesterLab";
+import { ImageCompressorLab } from "./components/ImageCompressorLab";
+import { WebpConverterLab } from "./components/WebpConverterLab";
+import { ExifCleanerLab } from "./components/ExifCleanerLab";
+import { NotFoundPage } from "./components/NotFoundPage";
 import {
   AI_HISTORY_EVENT,
   getAiHistoryEntries,
@@ -113,11 +141,13 @@ import {
   clampContrastValue,
 } from "./utils/contrastTheme";
 import {
+  NOT_FOUND_SEO,
   SITE_BRAND,
   SITE_OG_IMAGE,
   buildJsonLdGraph,
   getPageSeoByModule,
   getPageSeoByPath,
+  isKnownPagePath,
   normalizePathname,
 } from "./seo/pageMeta";
 
@@ -144,7 +174,20 @@ type ActiveModule =
   | "privacy"
   | "terms"
   | "disclaimer"
-  | "methodology";
+  | "methodology"
+  | "wordcounter"
+  | "slugcase"
+  | "utm"
+  | "serp"
+  | "schema"
+  | "adstxt"
+  | "adpreview"
+  | "diffchecker"
+  | "htmltomd"
+  | "robotssitemap"
+  | "imgcompress"
+  | "webpconvert"
+  | "exifcleaner";
 
 const STORAGE_ARTICLES_KEY = "penarevenue_articles_v1";
 const STORAGE_CONFIG_KEY = "penarevenue_config_v1";
@@ -312,6 +355,110 @@ const NAV_ITEMS: Array<{
         labelEn: "03. Multi-Site & Partner Outreach",
       },
     ],
+  },
+  {
+    id: "wordcounter",
+    label: "Hitung Kata & Density",
+    labelEn: "Word & Density Counter",
+    breadcrumb: "Utilitas SEO / Kata, Waktu Baca & Keyword Density",
+    breadcrumbEn: "SEO Utilities / Word Count, Read Time & Density",
+    icon: AlignLeft,
+  },
+  {
+    id: "slugcase",
+    label: "Slug SEO & Text Case",
+    labelEn: "Slug & Case Converter",
+    breadcrumb: "Utilitas SEO / URL Slug & Format Huruf",
+    breadcrumbEn: "SEO Utilities / URL Slugs & Case Converter",
+    icon: Link2,
+  },
+  {
+    id: "utm",
+    label: "UTM Builder & Parser",
+    labelEn: "UTM Builder & Parser",
+    breadcrumb: "Utilitas SEO / Pembuat UTM & URL Parser",
+    breadcrumbEn: "SEO Utilities / UTM Campaign Builder & Parser",
+    icon: Tag,
+  },
+  {
+    id: "serp",
+    label: "Simulator SERP Google",
+    labelEn: "SERP Snippet Simulator",
+    breadcrumb: "Utilitas SEO / Lebar Piksel & Pratinjau SERP",
+    breadcrumbEn: "SEO Utilities / Pixel Width & SERP Preview",
+    icon: Eye,
+  },
+  {
+    id: "schema",
+    label: "Generator Schema JSON-LD",
+    labelEn: "Schema JSON-LD Generator",
+    breadcrumb: "Utilitas SEO / Article, FAQ & Breadcrumb Schema",
+    breadcrumbEn: "SEO Utilities / Article, FAQ & Breadcrumb Schema",
+    icon: Code2,
+  },
+  {
+    id: "adstxt",
+    label: "Ads.txt Validator & Merger",
+    labelEn: "Ads.txt Validator & Merger",
+    breadcrumb: "Utilitas AdSense / Validasi IAB & Deduplikasi",
+    breadcrumbEn: "AdSense Utilities / IAB Validation & Deduplication",
+    icon: FileCheck2,
+  },
+  {
+    id: "adpreview",
+    label: "Preview Ukuran Unit Iklan",
+    labelEn: "Ad Unit Size Previewer",
+    breadcrumb: "Utilitas AdSense / Simulasi IAB & CSS Anti-CLS",
+    breadcrumbEn: "AdSense Utilities / IAB Preview & CLS-Safe CSS",
+    icon: Maximize2,
+  },
+  {
+    id: "diffchecker",
+    label: "Diff Checker Artikel",
+    labelEn: "SEO Diff Checker",
+    breadcrumb: "Utilitas Level 2 / Bandingkan Dua Versi Teks",
+    breadcrumbEn: "Level 2 Utilities / Compare Two Article Versions",
+    icon: GitCompareArrows,
+  },
+  {
+    id: "htmltomd",
+    label: "Docs ke HTML & Markdown",
+    labelEn: "HTML to Markdown",
+    breadcrumb: "Utilitas Level 2 / Pembersih Docs & Word ke HTML/MD",
+    breadcrumbEn: "Level 2 Utilities / Docs & Word Cleaner to HTML/MD",
+    icon: FileCode2,
+  },
+  {
+    id: "robotssitemap",
+    label: "Robots.txt & Sitemap XML",
+    labelEn: "Robots & Sitemap Tester",
+    breadcrumb: "Utilitas Level 2 / Uji Crawlability & Validasi XML",
+    breadcrumbEn: "Level 2 Utilities / Crawlability & XML Validator",
+    icon: FileSearch,
+  },
+  {
+    id: "imgcompress",
+    label: "Kompres & Resize Gambar",
+    labelEn: "Bulk Image Compressor",
+    breadcrumb: "Utilitas Media / Kompresi Massal JPG, PNG & WebP",
+    breadcrumbEn: "Media Utilities / Bulk JPG, PNG & WebP Compressor",
+    icon: ImageDown,
+  },
+  {
+    id: "webpconvert",
+    label: "Konverter WebP Massal",
+    labelEn: "Bulk WebP Converter",
+    breadcrumb: "Utilitas Media / JPG & PNG ke WebP + ZIP",
+    breadcrumbEn: "Media Utilities / JPG & PNG to WebP + ZIP",
+    icon: RefreshCw,
+  },
+  {
+    id: "exifcleaner",
+    label: "Viewer & Pembersih EXIF",
+    labelEn: "EXIF Metadata Cleaner",
+    breadcrumb: "Utilitas Media / Inspeksi GPS & Hapus Metadata",
+    breadcrumbEn: "Media Utilities / GPS Inspection & Strip Metadata",
+    icon: Camera,
   },
   {
     id: "domains",
@@ -524,13 +671,24 @@ const NAV_ITEMS: Array<{
 ];
 
 export default function App() {
-  const [activeModule, setActiveModule] = useState<ActiveModule>(() => {
+  const [notFoundPath, setNotFoundPath] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    return isKnownPagePath(window.location.pathname)
+      ? null
+      : window.location.pathname;
+  });
+  const [activeModule, setActiveModuleState] = useState<ActiveModule>(() => {
     if (typeof window === "undefined") return "dashboard";
     return getPageSeoByPath(window.location.pathname).id;
   });
+  const setActiveModule = useCallback((next: ActiveModule) => {
+    setNotFoundPath(null);
+    setActiveModuleState(next);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [historySelectedId, setHistorySelectedId] = useState<string | null>(null);
   const [historyCount, setHistoryCount] = useState<number>(() =>
     typeof window === "undefined" ? 0 : getAiHistoryEntries().length
@@ -571,12 +729,8 @@ export default function App() {
     id: string;
     nonce: number;
   } | null>(null);
-  const [contrastPopoverOpen, setContrastPopoverOpen] = useState(false);
-  const [themePopoverOpen, setThemePopoverOpen] = useState(false);
-  const [fontPopoverOpen, setFontPopoverOpen] = useState(false);
-  const contrastPopoverRef = useRef<HTMLDivElement | null>(null);
-  const themePopoverRef = useRef<HTMLDivElement | null>(null);
-  const fontPopoverRef = useRef<HTMLDivElement | null>(null);
+  const [prefsPopoverOpen, setPrefsPopoverOpen] = useState(false);
+  const prefsPopoverRef = useRef<HTMLDivElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
 
   const [uiPrefs, setUiPrefs] = useState<UiPreferences>(() => {
@@ -716,7 +870,13 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      setActiveModule(getPageSeoByPath(window.location.pathname).id);
+      const pathname = window.location.pathname;
+      if (isKnownPagePath(pathname)) {
+        setNotFoundPath(null);
+        setActiveModuleState(getPageSeoByPath(pathname).id);
+      } else {
+        setNotFoundPath(pathname);
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -742,12 +902,71 @@ export default function App() {
   const lastTrackedPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const page = getPageSeoByModule(activeModule);
     const lang: "en" | "id" = uiPrefs.language === "id" ? "id" : "en";
-    const meta = lang === "id" ? page.idLang : page.en;
     const origin = window.location.origin;
-    const canonicalUrl = `${origin}${page.path}`;
     const ogImageUrl = `${origin}${SITE_OG_IMAGE}`;
+
+    const setMetaTag = (
+      selector: string,
+      attrs: Record<string, string>,
+      content: string
+    ) => {
+      let el = document.head.querySelector(selector) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement("meta");
+        Object.entries(attrs).forEach(([k, v]) => el!.setAttribute(k, v));
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", content);
+    };
+
+    const setLinkTag = (rel: string, href: string) => {
+      let el = document.head.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
+      if (!el) {
+        el = document.createElement("link");
+        el.setAttribute("rel", rel);
+        document.head.appendChild(el);
+      }
+      el.setAttribute("href", href);
+    };
+
+    if (notFoundPath !== null) {
+      const nfMeta = lang === "id" ? NOT_FOUND_SEO.idLang : NOT_FOUND_SEO.en;
+      const requestedUrl = `${origin}${notFoundPath}`;
+      document.title = nfMeta.title;
+
+      setMetaTag('meta[name="description"]', { name: "description" }, nfMeta.description);
+      setMetaTag('meta[name="keywords"]', { name: "keywords" }, nfMeta.keywords);
+      setMetaTag('meta[name="robots"]', { name: "robots" }, "noindex, follow");
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+
+      setMetaTag('meta[property="og:type"]', { property: "og:type" }, "website");
+      setMetaTag('meta[property="og:site_name"]', { property: "og:site_name" }, SITE_BRAND);
+      setMetaTag(
+        'meta[property="og:locale"]',
+        { property: "og:locale" },
+        lang === "id" ? "id_ID" : "en_US"
+      );
+      setMetaTag('meta[property="og:title"]', { property: "og:title" }, nfMeta.title);
+      setMetaTag('meta[property="og:description"]', { property: "og:description" }, nfMeta.description);
+      setMetaTag('meta[property="og:url"]', { property: "og:url" }, requestedUrl);
+      setMetaTag('meta[property="og:image"]', { property: "og:image" }, ogImageUrl);
+      setMetaTag('meta[property="og:image:alt"]', { property: "og:image:alt" }, nfMeta.title);
+
+      setMetaTag('meta[name="twitter:card"]', { name: "twitter:card" }, "summary_large_image");
+      setMetaTag('meta[name="twitter:title"]', { name: "twitter:title" }, nfMeta.title);
+      setMetaTag('meta[name="twitter:description"]', { name: "twitter:description" }, nfMeta.description);
+      setMetaTag('meta[name="twitter:image"]', { name: "twitter:image" }, ogImageUrl);
+      setMetaTag('meta[name="twitter:image:alt"]', { name: "twitter:image:alt" }, nfMeta.title);
+
+      document.getElementById("app-jsonld")?.remove();
+      lastTrackedPathRef.current = notFoundPath;
+      return;
+    }
+
+    const page = getPageSeoByModule(activeModule);
+    const meta = lang === "id" ? page.idLang : page.en;
+    const canonicalUrl = `${origin}${page.path}`;
 
     if (normalizePathname(window.location.pathname) !== page.path) {
       window.history.pushState({ module: activeModule }, "", page.path);
@@ -773,30 +992,6 @@ export default function App() {
         });
       }
     }
-
-    const setMetaTag = (
-      selector: string,
-      attrs: Record<string, string>,
-      content: string
-    ) => {
-      let el = document.head.querySelector(selector) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement("meta");
-        Object.entries(attrs).forEach(([k, v]) => el!.setAttribute(k, v));
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", content);
-    };
-
-    const setLinkTag = (rel: string, href: string) => {
-      let el = document.head.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;
-      if (!el) {
-        el = document.createElement("link");
-        el.setAttribute("rel", rel);
-        document.head.appendChild(el);
-      }
-      el.setAttribute("href", href);
-    };
 
     setMetaTag('meta[name="description"]', { name: "description" }, meta.description);
     setMetaTag('meta[name="keywords"]', { name: "keywords" }, meta.keywords);
@@ -838,7 +1033,7 @@ export default function App() {
       null,
       2
     );
-  }, [activeModule, uiPrefs.language]);
+  }, [activeModule, notFoundPath, uiPrefs.language]);
 
   useEffect(() => {
     try {
@@ -860,36 +1055,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!contrastPopoverOpen && !themePopoverOpen && !fontPopoverOpen) return;
+    if (!prefsPopoverOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
       if (
-        contrastPopoverOpen &&
-        contrastPopoverRef.current &&
-        !contrastPopoverRef.current.contains(target)
+        prefsPopoverRef.current &&
+        !prefsPopoverRef.current.contains(target)
       ) {
-        setContrastPopoverOpen(false);
-      }
-      if (
-        themePopoverOpen &&
-        themePopoverRef.current &&
-        !themePopoverRef.current.contains(target)
-      ) {
-        setThemePopoverOpen(false);
-      }
-      if (
-        fontPopoverOpen &&
-        fontPopoverRef.current &&
-        !fontPopoverRef.current.contains(target)
-      ) {
-        setFontPopoverOpen(false);
+        setPrefsPopoverOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setContrastPopoverOpen(false);
-        setThemePopoverOpen(false);
-        setFontPopoverOpen(false);
+        setPrefsPopoverOpen(false);
       }
     };
     document.addEventListener("mousedown", handlePointerDown);
@@ -898,7 +1076,7 @@ export default function App() {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [contrastPopoverOpen, themePopoverOpen, fontPopoverOpen]);
+  }, [prefsPopoverOpen]);
 
   const isEn = uiPrefs.language === "en";
   const tr = (idText: string, enText: string) => (isEn ? enText : idText);
@@ -1596,9 +1774,16 @@ export default function App() {
   };
 
   const currentNav =
-    NAV_ITEMS.find((n) => n.id === activeModule) ??
-    trustNavMap[activeModule] ??
-    NAV_ITEMS[0];
+    notFoundPath !== null
+      ? {
+          label: "404 Tidak Ditemukan",
+          labelEn: "404 Not Found",
+          breadcrumb: "FIGXO / Halaman Tidak Ditemukan (404)",
+          breadcrumbEn: "FIGXO / Page Not Found (404)",
+        }
+      : NAV_ITEMS.find((n) => n.id === activeModule) ??
+        trustNavMap[activeModule] ??
+        NAV_ITEMS[0];
 
   return (
     <UiLanguageContext.Provider
@@ -1675,7 +1860,7 @@ export default function App() {
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = activeModule === item.id;
+            const isActive = notFoundPath === null && activeModule === item.id;
             const navLabel = isEn ? item.labelEn : item.label;
             const hasSub = Boolean(item.subItems && item.subItems.length > 0);
             const isExpanded = Boolean(expandedNavGroups[item.id]);
@@ -1819,7 +2004,7 @@ export default function App() {
               top: `${hoveredFlyout.top}px`,
               left: `${hoveredFlyout.left}px`,
             }}
-            className="hidden lg:block fixed bg-white text-slate-900 border border-slate-200 rounded-lg shadow-xl z-[60] overflow-hidden min-w-[200px] max-w-[280px]"
+            className="floating-submenu hidden lg:block fixed text-slate-900 rounded-lg z-[60] overflow-hidden min-w-[200px] max-w-[280px]"
           >
             <button
               type="button"
@@ -1830,15 +2015,15 @@ export default function App() {
               }}
               className={`w-full text-left px-3 py-2 text-xs font-bold transition-colors flex items-center justify-between gap-2 ${
                 hoveredFlyout.subItems
-                  ? "border-b border-slate-100 bg-slate-50 hover:bg-slate-100 text-slate-900"
+                  ? "floating-submenu-header floating-submenu-link text-slate-900"
                   : activeModule === hoveredFlyout.moduleId
                   ? "btn-cta-accent"
-                  : "hover:bg-slate-50 text-slate-900"
+                  : "floating-submenu-link text-slate-900"
               }`}
             >
               <span className="truncate">{hoveredFlyout.label}</span>
               {hoveredFlyout.subItems && (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               )}
             </button>
 
@@ -1860,7 +2045,7 @@ export default function App() {
                       className={`w-full text-left px-2.5 py-1.5 text-xs rounded-md transition-colors truncate ${
                         isSubActive
                           ? "btn-cta-accent font-semibold"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium"
+                          : "floating-submenu-link text-slate-700 hover:text-slate-900 font-medium"
                       }`}
                     >
                       {subLabel}
@@ -1937,7 +2122,7 @@ export default function App() {
             <nav className="flex-1 p-3 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeModule === item.id;
+                const isActive = notFoundPath === null && activeModule === item.id;
                 const navLabel = isEn ? item.labelEn : item.label;
                 const hasSub = Boolean(item.subItems && item.subItems.length > 0);
                 const isExpanded = Boolean(expandedNavGroups[item.id]);
@@ -2054,16 +2239,16 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2.5 shrink-0">
-            {/* Quick Jump (Ctrl+K) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* 1. Quick Jump (Ctrl+K) — Priority #1 on mobile/tablet to search 36 tools */}
             <button
               type="button"
               onClick={() => setQuickJumpOpen(true)}
               title={tr("Pencarian Cepat (Ctrl+K)", "Quick Jump (Ctrl+K)")}
               aria-label={tr("Pencarian Cepat", "Quick Jump")}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 h-8 sm:h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-600 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 w-9 sm:w-auto sm:px-2.5 h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-600 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden md:inline text-xs font-medium">
                 {tr("Cari...", "Jump...")}
               </span>
@@ -2072,7 +2257,7 @@ export default function App() {
               </kbd>
             </button>
 
-            {/* AI History Drawer */}
+            {/* 2. AI History Drawer */}
             <button
               type="button"
               onClick={() => {
@@ -2081,9 +2266,9 @@ export default function App() {
               }}
               title={tr("Riwayat Hasil AI", "AI Result History")}
               aria-label={tr("Riwayat Hasil AI", "AI Result History")}
-              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+              className="relative inline-flex items-center justify-center w-9 h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
             >
-              <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <History className="w-4 h-4" />
               {historyCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center leading-none">
                   {historyCount > 99 ? "99+" : historyCount}
@@ -2091,561 +2276,107 @@ export default function App() {
               )}
             </button>
 
-            {/* Link ke Website Pencari Ide Nama Domain: domainname.web.id */}
-            <a
-              href="https://domainname.web.id"
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* 3. Backup & Restore Workspace — direct on desktop, inside menu on mobile/tablet */}
+            <button
+              type="button"
+              onClick={() => setBackupModalOpen(true)}
               title={tr(
-                "Cari Ide Nama Domain Baru (domainname.web.id)",
-                "Find New Domain Name Ideas (domainname.web.id)"
+                "Backup & Restore Workspace (JSON)",
+                "Backup & Restore Workspace (JSON)"
               )}
               aria-label={tr(
-                "Cari Ide Nama Domain Baru di domainname.web.id",
-                "Find New Domain Name Ideas at domainname.web.id"
+                "Backup & Restore Workspace",
+                "Backup & Restore Workspace"
               )}
-              className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0 hover:border-slate-300 transition-colors"
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
             >
-              <span className="w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded text-slate-700 hover:bg-white hover:text-slate-900 transition-colors">
-                <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <DatabaseBackup className="w-4 h-4" />
+            </button>
+
+            {/* 4. Single-click Language Toggle (Tablet/Desktop; inside popover on mobile) */}
+            <button
+              type="button"
+              onClick={() =>
+                setUiPrefs((prev) => ({
+                  ...prev,
+                  language: prev.language === "id" ? "en" : "id",
+                }))
+              }
+              title={
+                uiPrefs.language === "id"
+                  ? "Bahasa: Indonesia (klik untuk English)"
+                  : "Language: English (click for Indonesian)"
+              }
+              aria-label={
+                uiPrefs.language === "id"
+                  ? "Switch language to English"
+                  : "Switch language to Indonesian"
+              }
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 px-2 h-9 bg-slate-100 border border-slate-200 rounded-md text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+            >
+              <FlagGlyph lang={uiPrefs.language} />
+              <span className="hidden xl:inline text-[11px] font-semibold uppercase tracking-wide">
+                {uiPrefs.language}
               </span>
-            </a>
+            </button>
 
-            {/* Tema: Mobile & Tablet single dropdown button, Desktop 4 icon buttons */}
-            {(() => {
-              const themeOptions = [
-                {
-                  id: "pale-white" as const,
-                  label: "Normal Pale White",
-                  Icon: Sun,
-                },
-                {
-                  id: "desert-storm" as const,
-                  label: "Desert Storm",
-                  Icon: Mountain,
-                },
-                {
-                  id: "dark-navy" as const,
-                  label: "Dark Navy Future",
-                  Icon: Moon,
-                },
-                {
-                  id: "dark-green" as const,
-                  label: "Dark Green Hacker",
-                  Icon: Terminal,
-                },
-              ];
-              const activeTheme =
-                themeOptions.find((t) => t.id === uiPrefs.themePalette) ||
-                themeOptions[0];
-              const ActiveThemeIcon = activeTheme.Icon;
-
-              return (
-                <>
-                  {/* Mobile & Tablet compact theme dropdown */}
-                  <div ref={themePopoverRef} className="relative lg:hidden shrink-0">
-                    <div
-                      role="group"
-                      aria-label={tr("Pilih Tema Warna", "Select Color Theme")}
-                      className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFontPopoverOpen(false);
-                          setContrastPopoverOpen(false);
-                          setThemePopoverOpen((prev) => !prev);
-                        }}
-                        title={`${tr("Tema", "Theme")}: ${activeTheme.label}`}
-                        aria-label={`${tr("Tema", "Theme")}: ${activeTheme.label}`}
-                        aria-expanded={themePopoverOpen}
-                        aria-haspopup="menu"
-                        className={`w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded transition-colors ${
-                          themePopoverOpen
-                            ? "bg-white text-slate-900 shadow-xs"
-                            : "text-slate-700 hover:text-slate-900"
-                        }`}
-                      >
-                        <ActiveThemeIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      </button>
-                    </div>
-                    {themePopoverOpen && (
-                      <div
-                        role="menu"
-                        aria-label={tr("Pilih Tema Warna", "Select Color Theme")}
-                        className="absolute right-0 top-full mt-2 w-48 max-w-[calc(100vw-1rem)] bg-white border border-slate-200 rounded-lg shadow-xl p-1.5 z-50 space-y-0.5"
-                      >
-                        <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                          {tr("Palet Warna", "Color Theme")}
-                        </div>
-                        {themeOptions.map(({ id, label, Icon }) => {
-                          const isSelected = uiPrefs.themePalette === id;
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              role="menuitemradio"
-                              aria-checked={isSelected}
-                              onClick={() => {
-                                setUiPrefs((prev) => ({
-                                  ...prev,
-                                  themePalette: id,
-                                }));
-                                setThemePopoverOpen(false);
-                              }}
-                              className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 text-xs rounded-md transition-colors ${
-                                isSelected
-                                  ? "bg-slate-100 text-slate-900 font-semibold"
-                                  : "text-slate-700 hover:bg-slate-50"
-                              }`}
-                            >
-                              <span className="inline-flex items-center gap-2 truncate">
-                                <Icon className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{label}</span>
-                              </span>
-                              {isSelected && (
-                                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Desktop expanded 4 theme icons */}
-                  <div
-                    role="group"
-                    aria-label={tr("Pilih Tema Warna", "Select Color Theme")}
-                    className="hidden lg:inline-flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0"
-                  >
-                    {themeOptions.map(({ id, label, Icon }) => {
-                      const isSelected = uiPrefs.themePalette === id;
-                      const fullTitle = `${tr("Tema", "Theme")}: ${label}`;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() =>
-                            setUiPrefs((prev) => ({
-                              ...prev,
-                              themePalette: id,
-                            }))
-                          }
-                          title={fullTitle}
-                          aria-label={fullTitle}
-                          aria-pressed={isSelected}
-                          className={`w-8 h-8 inline-flex items-center justify-center rounded transition-colors shrink-0 ${
-                            isSelected
-                              ? "bg-white text-slate-900 shadow-xs"
-                              : "text-slate-500 hover:text-slate-900"
-                          }`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              );
-            })()}
-
-            {/* Bahasa: Mobile & Tablet 1 toggle flag, Desktop 2 flag buttons */}
-            <div
-              role="group"
-              aria-label={tr("Pilih Bahasa", "Select Language")}
-              className="inline-flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0"
-            >
-              {/* Mobile & Tablet single toggle button */}
+            {/* 5. Unified Display & Settings Popover (Theme, Text Size, Contrast, Mobile Lang/Backup, Domain Link) */}
+            <div ref={prefsPopoverRef} className="relative shrink-0">
               <button
                 type="button"
-                onClick={() =>
-                  setUiPrefs((prev) => ({
-                    ...prev,
-                    language: prev.language === "id" ? "en" : "id",
-                  }))
-                }
-                title={
-                  uiPrefs.language === "id"
-                    ? "Bahasa: Indonesia (klik untuk English)"
-                    : "Language: English (tap for Indonesian)"
-                }
-                aria-label={
-                  uiPrefs.language === "id"
-                    ? "Switch language to English"
-                    : "Switch language to Indonesian"
-                }
-                className="lg:hidden w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded bg-white shadow-xs shrink-0"
-              >
-                {uiPrefs.language === "id" ? (
-                  <svg
-                    viewBox="0 0 18 12"
-                    className="w-4 h-3 rounded-[2px] border border-slate-300"
-                    aria-hidden="true"
-                  >
-                    <rect width="18" height="6" y="0" fill="#DC2626" />
-                    <rect width="18" height="6" y="6" fill="#FFFFFF" />
-                  </svg>
-                ) : (
-                  <svg
-                    viewBox="0 0 18 12"
-                    className="w-4 h-3 rounded-[2px] border border-slate-300"
-                    aria-hidden="true"
-                  >
-                    <rect width="18" height="12" fill="#1D4ED8" />
-                    <path d="M0 0L18 12M18 0L0 12" stroke="#FFFFFF" strokeWidth="2.2" />
-                    <path d="M0 0L18 12M18 0L0 12" stroke="#DC2626" strokeWidth="1" />
-                    <path d="M9 0V12M0 6H18" stroke="#FFFFFF" strokeWidth="3.4" />
-                    <path d="M9 0V12M0 6H18" stroke="#DC2626" strokeWidth="2" />
-                  </svg>
+                onClick={() => setPrefsPopoverOpen((prev) => !prev)}
+                title={tr(
+                  "Tampilan, Tema, Huruf & Pengaturan",
+                  "Display, Theme, Text & Settings"
                 )}
-              </button>
-
-              {/* Desktop 2 flag buttons (English primary, Indonesian secondary) */}
-              <button
-                type="button"
-                onClick={() =>
-                  setUiPrefs((prev) => ({ ...prev, language: "en" }))
-                }
-                title="Language: English"
-                aria-label="Language: English"
-                aria-pressed={uiPrefs.language === "en"}
-                className={`hidden lg:inline-flex w-8 h-8 items-center justify-center rounded transition-colors shrink-0 ${
-                  uiPrefs.language === "en"
-                    ? "bg-white shadow-xs"
-                    : "opacity-65 hover:opacity-100"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 18 12"
-                  className="w-4 h-3 rounded-[2px] border border-slate-300"
-                  aria-hidden="true"
-                >
-                  <rect width="18" height="12" fill="#1D4ED8" />
-                  <path d="M0 0L18 12M18 0L0 12" stroke="#FFFFFF" strokeWidth="2.2" />
-                  <path d="M0 0L18 12M18 0L0 12" stroke="#DC2626" strokeWidth="1" />
-                  <path d="M9 0V12M0 6H18" stroke="#FFFFFF" strokeWidth="3.4" />
-                  <path d="M9 0V12M0 6H18" stroke="#DC2626" strokeWidth="2" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setUiPrefs((prev) => ({ ...prev, language: "id" }))
-                }
-                title="Bahasa: Indonesia"
-                aria-label="Bahasa: Indonesia"
-                aria-pressed={uiPrefs.language === "id"}
-                className={`hidden lg:inline-flex w-8 h-8 items-center justify-center rounded transition-colors shrink-0 ${
-                  uiPrefs.language === "id"
-                    ? "bg-white shadow-xs"
-                    : "opacity-65 hover:opacity-100"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 18 12"
-                  className="w-4 h-3 rounded-[2px] border border-slate-300"
-                  aria-hidden="true"
-                >
-                  <rect width="18" height="6" y="0" fill="#DC2626" />
-                  <rect width="18" height="6" y="6" fill="#FFFFFF" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Huruf: Mobile single dropdown button, Desktop 3 A-size buttons */}
-            {(() => {
-              const fontOptions = [
-                {
-                  id: "normal" as const,
-                  label: tr("Normal", "Normal"),
-                  fullLabel: tr("Huruf: Normal", "Text: Normal"),
-                  iconSize: "w-3 h-3",
-                  strokeWidth: 2,
-                  plus: false,
-                },
-                {
-                  id: "senior" as const,
-                  label: tr("Besar (52+)", "Large (52+)"),
-                  fullLabel: tr("Huruf: Besar (52+)", "Text: Large (52+)"),
-                  iconSize: "w-4 h-4",
-                  strokeWidth: 2.25,
-                  plus: false,
-                },
-                {
-                  id: "xlarge" as const,
-                  label: tr("Ekstra (52+)", "Extra (52+)"),
-                  fullLabel: tr("Huruf: Ekstra (52+)", "Text: Extra (52+)"),
-                  iconSize: "w-[18px] h-[18px]",
-                  strokeWidth: 2.4,
-                  plus: true,
-                },
-              ];
-              const activeFont =
-                fontOptions.find((f) => f.id === uiPrefs.fontScale) ||
-                fontOptions[0];
-
-              const renderAGlyph = (
-                iconSize: string,
-                strokeWidth: number,
-                plus: boolean
-              ) => (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={strokeWidth}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={iconSize}
-                  aria-hidden="true"
-                >
-                  <path d={plus ? "M3.5 19L9 5L14.5 19" : "M5 19L12 5L19 19"} />
-                  <path d={plus ? "M5.5 14.5H12.5" : "M7.5 14.5H16.5"} />
-                  {plus && <path d="M18.5 7V13M15.5 10H21.5" />}
-                </svg>
-              );
-
-              return (
-                <>
-                  {/* Mobile & Tablet compact font-size dropdown */}
-                  <div ref={fontPopoverRef} className="relative lg:hidden shrink-0">
-                    <div
-                      role="group"
-                      aria-label={tr("Pilih Ukuran Huruf", "Select Text Size")}
-                      className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setThemePopoverOpen(false);
-                          setContrastPopoverOpen(false);
-                          setFontPopoverOpen((prev) => !prev);
-                        }}
-                        title={activeFont.fullLabel}
-                        aria-label={activeFont.fullLabel}
-                        aria-expanded={fontPopoverOpen}
-                        aria-haspopup="menu"
-                        className={`w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded transition-colors ${
-                          fontPopoverOpen
-                            ? "bg-white text-slate-900 shadow-xs"
-                            : "text-slate-700 hover:text-slate-900"
-                        }`}
-                      >
-                        {renderAGlyph(
-                          activeFont.iconSize,
-                          activeFont.strokeWidth,
-                          activeFont.plus
-                        )}
-                      </button>
-                    </div>
-                    {fontPopoverOpen && (
-                      <div
-                        role="menu"
-                        aria-label={tr("Pilih Ukuran Huruf", "Select Text Size")}
-                        className="absolute right-0 top-full mt-2 w-44 max-w-[calc(100vw-1rem)] bg-white border border-slate-200 rounded-lg shadow-xl p-1.5 z-50 space-y-0.5"
-                      >
-                        <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                          {tr("Ukuran Huruf", "Text Size")}
-                        </div>
-                        {fontOptions.map(
-                          ({ id, label, iconSize, strokeWidth, plus }) => {
-                            const isSelected = uiPrefs.fontScale === id;
-                            return (
-                              <button
-                                key={id}
-                                type="button"
-                                role="menuitemradio"
-                                aria-checked={isSelected}
-                                onClick={() => {
-                                  setUiPrefs((prev) => ({
-                                    ...prev,
-                                    fontScale: id,
-                                  }));
-                                  setFontPopoverOpen(false);
-                                }}
-                                className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 text-xs rounded-md transition-colors ${
-                                  isSelected
-                                    ? "bg-slate-100 text-slate-900 font-semibold"
-                                    : "text-slate-700 hover:bg-slate-50"
-                                }`}
-                              >
-                                <span className="inline-flex items-center gap-2">
-                                  <span className="w-5 inline-flex items-center justify-center shrink-0">
-                                    {renderAGlyph(iconSize, strokeWidth, plus)}
-                                  </span>
-                                  <span>{label}</span>
-                                </span>
-                                {isSelected && (
-                                  <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                                )}
-                              </button>
-                            );
-                          }
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Desktop expanded 3 font-size icons */}
-                  <div
-                    role="group"
-                    aria-label={tr("Pilih Ukuran Huruf", "Select Text Size")}
-                    className="hidden lg:inline-flex items-center gap-0.5 p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0"
-                  >
-                    {fontOptions.map(
-                      ({ id, fullLabel, iconSize, strokeWidth, plus }) => {
-                        const isSelected = uiPrefs.fontScale === id;
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() =>
-                              setUiPrefs((prev) => ({
-                                ...prev,
-                                fontScale: id,
-                              }))
-                            }
-                            title={fullLabel}
-                            aria-label={fullLabel}
-                            aria-pressed={isSelected}
-                            className={`w-8 h-8 inline-flex items-center justify-center rounded transition-colors shrink-0 ${
-                              isSelected
-                                ? "bg-white text-slate-900 shadow-xs"
-                                : "text-slate-500 hover:text-slate-900"
-                            }`}
-                          >
-                            {renderAGlyph(iconSize, strokeWidth, plus)}
-                          </button>
-                        );
-                      }
-                    )}
-                  </div>
-                </>
-              );
-            })()}
-
-            {/* Kontras Font vs Latar (0-100) */}
-            <div ref={contrastPopoverRef} className="relative shrink-0">
-              <div
-                role="group"
                 aria-label={tr(
-                  "Atur Kontras Huruf & Latar",
-                  "Adjust Font & Background Contrast"
+                  "Tampilan, Tema, Huruf & Pengaturan",
+                  "Display, Theme, Text & Settings"
                 )}
-                className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-md shrink-0"
+                aria-expanded={prefsPopoverOpen}
+                aria-haspopup="dialog"
+                className={`relative inline-flex items-center justify-center w-9 h-9 border rounded-md transition-colors shrink-0 cursor-pointer ${
+                  prefsPopoverOpen
+                    ? "bg-white border-slate-400 text-slate-900 shadow-xs"
+                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300 hover:text-slate-900"
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemePopoverOpen(false);
-                    setFontPopoverOpen(false);
-                    setContrastPopoverOpen((prev) => !prev);
-                  }}
-                  title={`${tr("Kontras Huruf/Latar", "Font/BG Contrast")}: ${uiPrefs.fontContrast}/100`}
-                  aria-label={`${tr("Kontras Huruf/Latar", "Font/BG Contrast")}: ${uiPrefs.fontContrast}/100`}
-                  aria-expanded={contrastPopoverOpen}
-                  aria-haspopup="dialog"
-                  className={`relative w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded transition-colors shrink-0 ${
-                    contrastPopoverOpen || uiPrefs.fontContrast !== 50
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-900"
-                  }`}
-                >
-                  <Contrast className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  {uiPrefs.fontContrast !== 50 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-600"
-                    />
-                  )}
-                </button>
-              </div>
+                <SlidersHorizontal className="w-4 h-4" />
+                {(uiPrefs.fontContrast !== 50 ||
+                  uiPrefs.fontScale !== "normal" ||
+                  uiPrefs.themePalette !== "pale-white") && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-600"
+                  />
+                )}
+              </button>
 
-              {contrastPopoverOpen && (
-                <div
-                  role="dialog"
-                  aria-label={tr(
-                    "Pengaturan Kontras Huruf vs Latar",
-                    "Font vs Background Contrast Settings"
-                  )}
-                  className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-white border border-slate-200 rounded-lg shadow-xl p-3.5 z-50 space-y-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-900">
-                      {tr("Kontras Huruf / Latar", "Font / BG Contrast")}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-emerald-700 tabular-nums">
-                      {uiPrefs.fontContrast} / 100
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={1}
-                      value={uiPrefs.fontContrast}
-                      onChange={(e) =>
-                        setUiPrefs((prev) => ({
-                          ...prev,
-                          fontContrast: clampContrastValue(e.target.value),
-                        }))
-                      }
-                      aria-label={tr(
-                        "Skala kontras huruf dan latar 0 sampai 100",
-                        "Font and background contrast scale 0 to 100"
-                      )}
-                      className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600"
-                    />
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
-                      <span>0 · {tr("Lembut", "Soft")}</span>
-                      <span>50 · {tr("Standar", "Default")}</span>
-                      <span>100 · {tr("Tajam", "Sharp")}</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-1">
-                    {([20, 50, 80, 100] as const).map((preset) => {
-                      const active = uiPrefs.fontContrast === preset;
-                      return (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() =>
-                            setUiPrefs((prev) => ({
-                              ...prev,
-                              fontContrast: preset,
-                            }))
-                          }
-                          className={`py-1 px-1.5 text-[11px] font-mono font-medium rounded border transition-colors ${
-                            active
-                              ? "btn-cta-accent border-transparent"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="rounded border border-slate-200 bg-slate-50 px-2.5 py-2 space-y-0.5">
-                    <p className="text-xs font-semibold text-slate-900 leading-snug">
-                      {tr("Contoh Teks Utama", "Primary Sample Text")}
-                    </p>
-                    <p className="text-[11px] text-slate-500 leading-snug">
-                      {tr(
-                        "Keterangan sekunder vs latar belakang saat ini.",
-                        "Secondary caption against current background."
-                      )}
-                    </p>
-                  </div>
-                </div>
+              {prefsPopoverOpen && (
+                <HeaderPreferencesPopover
+                  language={uiPrefs.language}
+                  themePalette={uiPrefs.themePalette}
+                  fontScale={uiPrefs.fontScale}
+                  fontContrast={uiPrefs.fontContrast}
+                  onChangeLanguage={(lang) =>
+                    setUiPrefs((prev) => ({ ...prev, language: lang }))
+                  }
+                  onChangeTheme={(theme) =>
+                    setUiPrefs((prev) => ({ ...prev, themePalette: theme }))
+                  }
+                  onChangeFontScale={(scale) =>
+                    setUiPrefs((prev) => ({ ...prev, fontScale: scale }))
+                  }
+                  onChangeContrast={(contrast) =>
+                    setUiPrefs((prev) => ({ ...prev, fontContrast: contrast }))
+                  }
+                  onOpenBackup={() => setBackupModalOpen(true)}
+                  onClose={() => setPrefsPopoverOpen(false)}
+                />
               )}
             </div>
 
+            {/* 6. Primary CTA */}
             <button
               type="button"
               onClick={() => {
@@ -2654,10 +2385,13 @@ export default function App() {
               }}
               title={tr("Audit Artikel Baru", "Audit New Article")}
               aria-label={tr("Audit Artikel Baru", "Audit New Article")}
-              className="btn-cta-accent px-2.5 sm:px-4 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              className="btn-cta-accent w-9 sm:w-auto h-9 sm:px-3.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Activity className="w-3.5 h-3.5 sm:hidden" />
-              <span className="hidden sm:inline">
+              <Activity className="w-4 h-4 sm:hidden" />
+              <span className="hidden sm:inline lg:hidden">
+                {tr("Audit Artikel", "Audit Article")}
+              </span>
+              <span className="hidden lg:inline">
                 {tr("Audit Artikel Baru", "Audit New Article")}
               </span>
             </button>
@@ -2665,6 +2399,14 @@ export default function App() {
         </header>
 
         <main ref={mainRef} className="relative flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8">
+          {notFoundPath !== null ? (
+            <NotFoundPage
+              requestedPath={notFoundPath}
+              onNavigateModule={navigateToModule}
+              onOpenQuickJump={() => setQuickJumpOpen(true)}
+            />
+          ) : (
+          <>
           <GlobalWpBoxToggles containerRef={mainRef} activeModule={activeModule} />
           {activeModule === "dashboard" && (
             <SurvivalDashboard
@@ -2868,6 +2610,32 @@ export default function App() {
             />
           )}
 
+          {activeModule === "wordcounter" && <WordCounterLab />}
+
+          {activeModule === "slugcase" && <SlugCaseConverterLab />}
+
+          {activeModule === "utm" && <UtmBuilderLab />}
+
+          {activeModule === "serp" && <SerpSimulatorLab />}
+
+          {activeModule === "schema" && <SchemaGeneratorLab />}
+
+          {activeModule === "adstxt" && <AdsTxtValidatorLab />}
+
+          {activeModule === "adpreview" && <AdUnitPreviewerLab />}
+
+          {activeModule === "diffchecker" && <DiffCheckerLab />}
+
+          {activeModule === "htmltomd" && <HtmlToMarkdownLab />}
+
+          {activeModule === "robotssitemap" && <RobotsSitemapTesterLab />}
+
+          {activeModule === "imgcompress" && <ImageCompressorLab />}
+
+          {activeModule === "webpconvert" && <WebpConverterLab />}
+
+          {activeModule === "exifcleaner" && <ExifCleanerLab />}
+
           {activeModule === "glossary" && (
             <GlossaryPage
               onNavigateModule={(mod) => {
@@ -2930,6 +2698,8 @@ export default function App() {
 
           {activeModule === "methodology" && (
             <MethodologyPage onNavigateModule={navigateToModule} />
+          )}
+          </>
           )}
         </main>
 
@@ -2999,6 +2769,13 @@ export default function App() {
               </button>
               <button
                 type="button"
+                onClick={() => setBackupModalOpen(true)}
+                className="cursor-pointer transition-colors hover:text-slate-900"
+              >
+                {tr("Backup & Restore", "Backup & Restore")}
+              </button>
+              <button
+                type="button"
                 onClick={() => navigateToModule("howto")}
                 className={`cursor-pointer transition-colors hover:text-slate-900 ${
                   activeModule === "howto" ? "font-semibold text-slate-900 underline" : ""
@@ -3060,6 +2837,11 @@ export default function App() {
         }))
       }
       onOpenCookieSettings={() => openCookieSettings()}
+      onOpenBackup={() => setBackupModalOpen(true)}
+    />
+    <WorkspaceBackupModal
+      open={backupModalOpen}
+      onClose={() => setBackupModalOpen(false)}
     />
     </ToolNavigationContext.Provider>
     </UiLanguageContext.Provider>

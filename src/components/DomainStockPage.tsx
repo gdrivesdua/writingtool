@@ -2503,8 +2503,10 @@ TUGAS ANDA:
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredDomains.map((item) => {
+              <tbody className="domain-table-body text-sm">
+                {filteredDomains.map((item, rowIndex) => {
+                  const rowToneClass =
+                    rowIndex % 2 === 0 ? "domain-row-even" : "domain-row-odd";
                   const isExpiringUrgent = item.daysToExpiry <= 60;
                   const isExpiringWatch =
                     item.daysToExpiry > 60 && item.daysToExpiry <= 120;
@@ -2524,7 +2526,7 @@ TUGAS ANDA:
 
                   return (
                     <React.Fragment key={item.id}>
-                      <tr className="hover:bg-slate-50/80 transition-colors align-top">
+                      <tr className={`${rowToneClass} transition-colors align-top`}>
                         {/* Col 1: Consolidated Domain & WHOIS + Read-only Niche, Scores, Risks, AI Alert & Tracker Status */}
                         <td className="py-3.5 px-5 min-w-0">
                           {/* Row 1: Domain + Copy + Niche + Expand Toggle */}
@@ -2547,7 +2549,7 @@ TUGAS ANDA:
                               </button>
                             </div>
 
-                            <span className="text-xs font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                            <span className="text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">
                               {isEn ? NICHE_EN_MAP[item.niche] || item.niche : item.niche}
                             </span>
 
@@ -2981,8 +2983,8 @@ TUGAS ANDA:
 
                       {/* Expanded Full Detail Row: 4 Scores Breakdown + 3 Explicit Risk Reasons + AI Era Resilience + Webmaster Footprint & SERP */}
                       {isExpanded && (
-                        <tr className="bg-slate-50/90">
-                          <td colSpan={3} className="px-5 py-4 border-t border-slate-200 space-y-4">
+                        <tr className={`${rowToneClass} domain-row-expanded transition-colors`}>
+                          <td colSpan={3} className="px-5 py-4 border-t border-slate-200/70 space-y-4">
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                               {/* Left: 4 Scores Meter */}
                               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-md p-4 space-y-3">

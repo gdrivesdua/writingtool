@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CornerDownLeft,
+  DatabaseBackup,
   History,
   Languages,
   Search,
@@ -47,6 +48,7 @@ interface QuickJumpModalProps {
   onOpenHistory: (entryId?: string | null) => void;
   onToggleLanguage: () => void;
   onOpenCookieSettings: () => void;
+  onOpenBackup?: () => void;
 }
 
 export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
@@ -58,6 +60,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
   onOpenHistory,
   onToggleLanguage,
   onOpenCookieSettings,
+  onOpenBackup,
 }) => {
   const { isEn, tr } = useUiLanguage();
   const [query, setQuery] = useState("");
@@ -177,7 +180,30 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
           onClose();
           onOpenCookieSettings();
         },
-      }
+      },
+      ...(onOpenBackup
+        ? [
+            {
+              id: "action:backup",
+              groupLabel: tr("Aksi Cepat", "Quick Actions"),
+              title: tr(
+                "Backup & Restore Workspace (JSON)",
+                "Backup & Restore Workspace (JSON)"
+              ),
+              subtitle: tr(
+                "Ekspor atau pulihkan semua data lokal dalam 1 file JSON",
+                "Export or restore all local data in one JSON file"
+              ),
+              keywords:
+                "backup restore export import json cadangkan pulihkan localstorage workspace",
+              kind: "action" as const,
+              onSelect: () => {
+                onClose();
+                onOpenBackup();
+              },
+            },
+          ]
+        : [])
     );
 
     // 4. Recent AI History entries
@@ -207,6 +233,7 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
     onOpenHistory,
     onToggleLanguage,
     onOpenCookieSettings,
+    onOpenBackup,
     onClose,
   ]);
 
@@ -344,6 +371,8 @@ export const QuickJumpModal: React.FC<QuickJumpModalProps> = ({
                           <Languages className="w-3.5 h-3.5" />
                         ) : item.id === "action:cookies" ? (
                           <Settings2 className="w-3.5 h-3.5" />
+                        ) : item.id === "action:backup" ? (
+                          <DatabaseBackup className="w-3.5 h-3.5" />
                         ) : (
                           <Search className="w-3.5 h-3.5" />
                         )}

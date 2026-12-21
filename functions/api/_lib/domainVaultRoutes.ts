@@ -28,7 +28,7 @@ export async function handleDomainCheckAge(
   request: Request
 ): Promise<Response> {
   const url = new URL(request.url);
-  const rawDomain = url.searchParams.get("domain") || "";
+  const rawDomain = (url.searchParams.get("domain") || "").slice(0, 253);
   const domain = normalizeDomainInput(rawDomain);
   const dnsrobotUrl = `https://dnsrobot.net/domain-age-checker?domain=${encodeURIComponent(
     domain || rawDomain.trim() || "test.com"

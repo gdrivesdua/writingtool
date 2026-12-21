@@ -15,6 +15,7 @@ import {
   fetchGoogleAutocomplete,
   fetchGoogleTrendsRss,
 } from "./trendsAndWeb.ts";
+import { clampFiniteNumber, clampStr } from "./security.ts";
 
 // 6. Feed Live Google Trends RSS (Real-time XML)
 export async function handleGoogleTrendsLive(
@@ -65,7 +66,8 @@ export async function handleGoogleTrendsRecommend(
     const trendsSummaryText = liveItems
       .map(
         (t, i) =>
-          `${i + 1}. "${t.title}" (Estimasi Traffic: ${t.approxTraffic})${t.newsTitle ? ` — Berita: ${t.newsTitle}` : ""}`
+          `${i + 1}. "${clampStr(t?.title, 200)}" (Estimasi Traffic: ${clampStr(t?.approxTraffic, 60) || "100+"})` +
+          `${t?.newsTitle ? ` — Berita: ${clampStr(t.newsTitle, 300)}` : ""}`
       )
       .join("\n");
 
@@ -600,10 +602,11 @@ export async function handleLinkArchitectInternal(
       architectureModel?.trim() || "Hub & Spoke (Pillar-Cluster)";
 
     const formattedArticles = cleanedArticles
-      .map(
-        (a, i) =>
-          `${i + 1}. "${a.title}" (Niche: ${a.niche || (isEn ? "General" : "Umum")}, Traffic: ${a.monthlyViews ?? 0} PV/${isEn ? "mo" : "bln"}, RPM: ${isEn ? `$${((a.currentRpmIdr ?? 15000) / 16000).toFixed(2)}` : `Rp ${a.currentRpmIdr ?? 15000}`})`
-      )
+      .map((a, i) => {
+        const views = clampFiniteNumber(a.monthlyViews, 0, 0, 1_000_000_000);
+        const rpm = clampFiniteNumber(a.currentRpmIdr, 15000, 0, 1_000_000_000);
+        return `${i + 1}. "${clampStr(a.title, 300)}" (Niche: ${clampStr(a.niche, 150) || (isEn ? "General" : "Umum")}, Traffic: ${views} PV/${isEn ? "mo" : "bln"}, RPM: ${isEn ? `$${(rpm / 16000).toFixed(2)}` : `Rp ${rpm}`})`;
+      })
       .join("\n");
 
     const { result: interaction } = await executeGeminiWithFallback(
