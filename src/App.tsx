@@ -135,6 +135,7 @@ import {
 } from "./utils/aiHistory";
 import { apiFetch } from "./utils/turnstileClient";
 import { GlobalWpBoxToggles } from "./components/GlobalWpBoxToggles";
+import { KomenThread } from "./components/KomenThread";
 import { BrandLogo } from "./components/BrandLogo";
 import {
   applyFontContrastToDocument,
@@ -2698,6 +2699,10 @@ export default function App() {
 
           {activeModule === "methodology" && (
             <MethodologyPage onNavigateModule={navigateToModule} />
+          )}
+
+          {!["vault", "privacy", "terms", "disclaimer"].includes(activeModule) && (
+            <KomenThread threadKey={activeModule} />
           )}
           </>
           )}

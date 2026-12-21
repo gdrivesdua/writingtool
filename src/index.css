@@ -948,3 +948,71 @@ html[data-theme="dark-green"] .domain-table-body {
 .domain-row-expanded {
   border-top: none;
 }
+
+/* ============================================================================
+   Komen.web.id Official Embed Widget — Theme Variable Mapping (All 4 Themes)
+   ============================================================================ */
+
+#komen-thread {
+  --km-bg: #f8fafc;
+  --km-surface: #ffffff;
+  --km-text: #0f172a;
+  --km-muted: #475569;
+  --km-border: #e2e8f0;
+  --km-input-border: #cbd5e1;
+  --km-divider: #e2e8f0;
+  --km-accent: #059669;
+  --km-accent-hover: #047857;
+  --km-reply-bg: #ecfdf5;
+  --km-reply-border: #a7f3d0;
+  --km-badge-bg: #d1fae5;
+  --km-badge-text: #065f46;
+}
+
+html[data-theme="desert-storm"] #komen-thread {
+  --km-bg: #faf6ee;
+  --km-surface: #f4ecdd;
+  --km-text: #2c2317;
+  --km-muted: #544632;
+  --km-border: #cbb692;
+  --km-input-border: #b8a078;
+  --km-divider: #d8c7a8;
+  --km-accent: #2a5f3c;
+  --km-accent-hover: #1f4d2f;
+  --km-reply-bg: #e4ead9;
+  --km-reply-border: #b1c495;
+  --km-badge-bg: #d4dfc3;
+  --km-badge-text: #10321e;
+}
+
+html[data-theme="dark-navy"] #komen-thread {
+  --km-bg: #0f172a;
+  --km-surface: #1e293b;
+  --km-text: #f1f5f9;
+  --km-muted: #94a3b8;
+  --km-border: #334155;
+  --km-input-border: #475569;
+  --km-divider: #334155;
+  --km-accent: #059669;
+  --km-accent-hover: #047857;
+  --km-reply-bg: #0c2620;
+  --km-reply-border: #1f6f5b;
+  --km-badge-bg: #11382e;
+  --km-badge-text: #6ee7b7;
+}
+
+html[data-theme="dark-green"] #komen-thread {
+  --km-bg: #020804;
+  --km-surface: #06140c;
+  --km-text: #dcfce7;
+  --km-muted: #86d19f;
+  --km-border: #133b23;
+  --km-input-border: #1d5734;
+  --km-divider: #133b23;
+  --km-accent: #15803d;
+  --km-accent-hover: #166534;
+  --km-reply-bg: #0a2415;
+  --km-reply-border: #1e5936;
+  --km-badge-bg: #0f361f;
+  --km-badge-text: #86efac;
+}

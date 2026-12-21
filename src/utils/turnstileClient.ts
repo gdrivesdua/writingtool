@@ -98,7 +98,7 @@ async function fetchSecurityConfig(): Promise<SecurityConfig> {
   return configPromise;
 }
 
-function loadTurnstileScript(): Promise<void> {
+export function loadTurnstileScript(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.turnstile) return Promise.resolve();
   if (scriptPromise) return scriptPromise;
@@ -124,6 +124,7 @@ function loadTurnstileScript(): Promise<void> {
     script.src = TURNSTILE_SCRIPT_SRC;
     script.async = true;
     script.defer = true;
+    script.crossOrigin = "anonymous";
     script.onload = () => resolve();
     script.onerror = () => {
       scriptPromise = null;
