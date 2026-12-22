@@ -2702,7 +2702,15 @@ export default function App() {
           )}
 
           {!["vault", "privacy", "terms", "disclaimer"].includes(activeModule) && (
-            <KomenThread threadKey={activeModule} />
+            <KomenThread
+              threadKey={activeModule}
+              themeMode={
+                uiPrefs.themePalette === "dark-navy" ||
+                uiPrefs.themePalette === "dark-green"
+                  ? "dark"
+                  : "light"
+              }
+            />
           )}
           </>
           )}

@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { useUiLanguage } from "../i18n/UiLanguageContext";
 
 const KOMEN_EMBED_SRC = "https://komen.web.id/embed.js";
+const KOMEN_DOMAIN = "figxo.com";
+const KOMEN_VERIFY_TOKEN = "km-47814b9386d0";
 
 declare global {
   interface Window {
@@ -12,6 +14,8 @@ declare global {
 interface KomenThreadProps {
   /** Changes when the active SPA page changes so embed.js re-binds to the updated URL. */
   threadKey: string;
+  /** Matches the host theme so the iframe embed renders cleanly in light or dark mode. */
+  themeMode: "light" | "dark";
 }
 
 function cleanupKomenEmbed(container?: HTMLDivElement | null) {
@@ -30,7 +34,10 @@ function cleanupKomenEmbed(container?: HTMLDivElement | null) {
   }
 }
 
-export const KomenThread: React.FC<KomenThreadProps> = ({ threadKey }) => {
+export const KomenThread: React.FC<KomenThreadProps> = ({
+  threadKey,
+  themeMode,
+}) => {
   const { lang } = useUiLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -60,14 +67,21 @@ export const KomenThread: React.FC<KomenThreadProps> = ({ threadKey }) => {
       window.clearTimeout(timerId);
       cleanupKomenEmbed(container);
     };
-  }, [threadKey, lang]);
+  }, [threadKey, lang, themeMode]);
 
   return (
     <div
       className="mt-10 pt-6 border-t border-slate-200 max-w-7xl mx-auto"
       data-no-collapse="true"
     >
-      <div ref={containerRef} id="komen-thread" data-lang={lang} />
+      <div
+        ref={containerRef}
+        id="komen-thread"
+        data-domain={KOMEN_DOMAIN}
+        data-verify={KOMEN_VERIFY_TOKEN}
+        data-lang={lang}
+        data-theme={themeMode}
+      />
     </div>
   );
 };
