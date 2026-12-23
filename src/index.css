@@ -954,6 +954,11 @@ html[data-theme="dark-green"] .domain-table-body {
    ============================================================================ */
 
 #komen-thread {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   --km-bg: #f8fafc;
   --km-surface: #ffffff;
   --km-text: #0f172a;
@@ -967,6 +972,15 @@ html[data-theme="dark-green"] .domain-table-body {
   --km-reply-border: #a7f3d0;
   --km-badge-bg: #d1fae5;
   --km-badge-text: #065f46;
+}
+
+#komen-thread > iframe {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  border: 0;
 }
 
 html[data-theme="desert-storm"] #komen-thread {

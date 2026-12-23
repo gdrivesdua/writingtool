@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Test Embed Komentar — komen.web.id</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 32px 16px;
+      line-height: 1.6;
+    }
+    main {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 8px;
+    }
+    .meta {
+      font-size: 0.875rem;
+      color: #475569;
+      margin: 0 0 24px;
+    }
+    .meta code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+    .article {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    #komen-thread {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    #komen-thread > iframe {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="article">
+      <h1>Halaman Uji Embed Komentar (HTML Murni)</h1>
+      <p class="meta">
+        Tanpa React/Vite/framework. Menggunakan snippet resmi
+        <code>komen.web.id/embed.js</code> untuk domain <code>figxo.com</code>.
+      </p>
+      <p>
+        Jika kolom komentar di bawah ini tampil dan menyesuaikan tinggi otomatis,
+        artinya embed bekerja normal di browser ini.
+      </p>
+    </div>
+
+    <div id="komen-thread" data-domain="figxo.com" data-verify="km-47814b9386d0" data-per-page="20" data-accent="#e66700" data-bg="#f7f3f3" data-text="#0f172a"></div>
+    <script src="https://komen.web.id/embed.js" async></script>
+  </main>
+</body>
+</html>

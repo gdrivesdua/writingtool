@@ -71,12 +71,13 @@ export const KomenThread: React.FC<KomenThreadProps> = ({
 
   return (
     <div
-      className="mt-10 pt-6 border-t border-slate-200 max-w-7xl mx-auto"
+      className="mt-10 pt-6 border-t border-slate-200 w-full min-w-0 max-w-7xl mx-auto"
       data-no-collapse="true"
     >
       <div
         ref={containerRef}
         id="komen-thread"
+        className="w-full min-w-0"
         data-domain={KOMEN_DOMAIN}
         data-verify={KOMEN_VERIFY_TOKEN}
         data-per-page="20"
