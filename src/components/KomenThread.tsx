@@ -79,6 +79,10 @@ export const KomenThread: React.FC<KomenThreadProps> = ({
         id="komen-thread"
         data-domain={KOMEN_DOMAIN}
         data-verify={KOMEN_VERIFY_TOKEN}
+        data-per-page="20"
+        data-accent="#e66700"
+        data-bg="#f7f3f3"
+        data-text="#0f172a"
         data-lang={lang}
         data-theme={themeMode}
       />
